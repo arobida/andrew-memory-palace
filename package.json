@@ -1,0 +1,24 @@
+{
+  "name": "andrew-memory-palace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive isometric memory-palace portfolio for Andrew Robida",
+  "scripts": {
+    "dev": "npx --yes serve dist -l 4173",
+    "start": "npx --yes serve dist -l 4173",
+    "check": "node --check dist/app.js && node --check dist/canvas-renderer.js",
+    "preview": "npm run start"
+  },
+  "keywords": [
+    "portfolio",
+    "three.js",
+    "isometric",
+    "memory-palace"
+  ],
+  "author": "Andrew Robida",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.182.0"
+  }
+}
