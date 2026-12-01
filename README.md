@@ -30,8 +30,8 @@ npm run check   # syntax-check the scene modules
 ## Content notes
 
 - Copy is rewritten from résumé context (not pasted verbatim).
-- Photo/illustration assets here are **placeholders** until the original ChatGPT-site uploads are restored (`andrew.jpg`, `story.jpg`, `family.jpg`, `adventure.jpg`).
-- The original résumé PDF is not included; detail panels link to email for a résumé request.
+- Illustration assets live in `dist/assets/` (`andrew.jpg`, `story.jpg`, `family.jpg`, `kids.jpg`, `adventure.jpg`, `cinema.jpg`).
+- Résumé PDF: `dist/assets/andrew-robida-resume.pdf` (linked from The heart and The archive).
 
 ## Controls
 
