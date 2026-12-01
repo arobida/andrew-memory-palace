@@ -1,8 +1,8 @@
 # Andrew Memory Palace
 
-Interactive, mobile-first isometric island city — a memory-palace portfolio for **Andrew Robida**.
+Interactive, mobile-first **cyber-tropical** isometric island city — a memory-palace portfolio for **Andrew Robida**.
 
-Explore six destinations in a small 3D world: the heart, workshop, archive, terminal, home, and off-the-clock corners. Mint/teal island palette with a coral accent, day/night lighting, and a software canvas fallback when WebGL isn’t available.
+Explore six destinations — `@theafr`, GitHub, Career, Terminal, Dad, Stay sharp — on PCB islands with gold circuit roads, turquoise sea, dark tech buildings, and neon accents. Coral brand accent, day/night lighting, CanvasRenderer fallback when WebGL isn’t available.
 
 ## Quick start
 
