@@ -1,15 +1,161 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1ec8d4"><meta name="description" content="Step inside Andrew Robida’s mind. An interactive island city of software, stories, and the things that matter."><title>Andrew Robida · Inside my mind</title><link rel="stylesheet" href="style.css"></head>
+<!--
+           ✳  ANDREW ROBIDA · MEMORY PALACE  ✳
+        .---------------------------------------.
+        |  PCB ROADS · NEON TIDES · SIX ISLANDS |
+        '---------------------------------------'
+      Press SPACE to pulse the circuit bridges.
+      Press / to open the terminal.
+      Try typing `prism` when nobody is looking.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1ec8d4">
+  <meta name="description" content="Step inside Andrew Robida’s mind. An interactive cyber-tropical island city of software, stories, and the things that matter.">
+  <title>Andrew Robida · Inside my mind</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<div id="world" aria-label="Interactive 3D island city"></div><div id="labels"></div>
-<header><a class="brand" href="#" aria-label="Return to whole map"><span class="brand-mark">ar<span>✳</span></span><span>ANDREW ROBIDA<small>SOLO DEVELOPER · CURIOUS HUMAN</small></span></a><div class="header-right"><span class="location">BASED IN ISRAEL <span>↗</span></span><a class="contact-link" href="mailto:afrobida@gmail.com">Let’s talk <span>✳</span></a></div></header>
-<main><section class="intro" id="intro"><div class="eyebrow"><span class="tiny-star">✳</span> ISLANDS OF CODE & CURIOSITY</div><h1>Welcome to<br>my <em>state of mind.</em></h1><p>Part builder. Part explorer. Always Dad.<br>A small city of the things that make me, me.</p><button id="start" class="primary">Explore my mind <span>✳</span></button><div class="intro-note"><span class="line"></span> Every place has a story. Pick a corner.</div></section>
-<div class="map-stamp"><span>CYBER-TROPICAL MEMORY PALACE</span><small>PCB roads. Neon nights. Six corners of mind.</small></div>
-<div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 60 60"><path d="M30 5 38 30 30 55 22 30Z" fill="none" stroke="currentColor"/><path d="M30 5V30H38Z" fill="currentColor"/><path d="M5 30H55M30 5V55" stroke="currentColor" opacity=".3"/></svg></div>
-<div class="controls" aria-label="Map controls"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><span></span><button id="reset" aria-label="Reset map view">⌂</button><button id="daynight" aria-label="Switch to night">☾</button></div>
-<div class="gesture-hint" id="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12V5a2 2 0 0 1 4 0v6l2-1 5 3-1 7H9l-5-7a2 2 0 0 1 3-2l2 2"/></svg><span>Drag to wander · Scroll to zoom · Tap to discover</span></div>
-<nav class="dock" aria-label="Explore the city"><button data-place="about"><span>✳</span><b>@theafr</b></button><button data-place="projects"><span>⌘</span><b>GitHub</b></button><button data-place="career"><span>▥</span><b>Career</b></button><button data-place="tools"><span>›_</span><b>Terminal</b></button><button data-place="family"><span>♡</span><b>Dad</b></button><button data-place="hobbies"><span>☀</span><b>Stay sharp</b></button></nav>
-<div class="footer-left">AN ONGOING WORK IN PROGRESS <span>✳</span></div><div class="footer-right">MADE WITH INTENTION, BY ANDREW</div>
-</main>
-<div id="shade" hidden></div><aside id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden><button id="close" aria-label="Close story">×</button><div id="detail-content"></div><div class="detail-bottom"><button id="back-map">⌂ &nbsp; Back to the city</button><button id="next-place">Next corner <span>✳</span></button></div></aside>
-<div id="loading"><span class="load-star">✳</span><p>A little world is taking shape…</p></div><div id="fallback" hidden><h2>Your next corner is one tap away.</h2><p>The 3D map couldn’t start on this browser. You can still explore every story using the navigation below.</p></div><script type="module" src="app.js"></script></body></html>
+  <div id="world" aria-label="Interactive 3D cyber-tropical island city"></div>
+  <div id="paper-grain" aria-hidden="true"></div>
+  <div id="labels"></div>
+
+  <header>
+    <a class="brand" href="#" aria-label="Return to whole map">
+      <span class="brand-mark">ar<span>✳</span></span>
+      <span>ANDREW ROBIDA<small>SOLO DEVELOPER · CURIOUS HUMAN</small></span>
+    </a>
+    <div class="header-right">
+      <span class="location">BASED IN ISRAEL <span>↗</span></span>
+      <button type="button" id="open-cmd" class="term-pill" aria-label="Open interactive terminal (shortcut /)" title="Open terminal (/)">
+        <span class="term-dot" aria-hidden="true"></span><code>›_</code>
+      </button>
+      <a class="contact-link" href="mailto:afrobida@gmail.com">Let’s talk <span>✳</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <div class="eyebrow"><span class="tiny-star">✳</span> ISLANDS OF CODE &amp; CURIOSITY</div>
+      <h1>Welcome to<br>my <em>state of mind.</em></h1>
+      <p>Part builder. Part explorer. Always Dad.<br>A small living city of the things that make me, me.</p>
+      <div class="intro-actions">
+        <button type="button" id="start" class="primary">Explore my mind <span>✳</span></button>
+        <button type="button" id="pulse-btn" class="ghost-btn" title="Send a circuit pulse (Space)">Pulse bridges <kbd>Space</kbd></button>
+      </div>
+      <div class="intro-note"><span class="line"></span> Every island has a story. Tap one, or press <kbd>/</kbd> to cast a command.</div>
+    </section>
+
+    <div class="map-stamp">
+      <span class="stamp-head">CYBER-TROPICAL MEMORY PALACE</span>
+      <small>PCB roads. Neon tides. Six corners of mind.</small>
+      <span class="discovery-pill" id="discovery-count" aria-live="polite"><i>✳</i> 0 / 6 explored</span>
+    </div>
+
+    <div class="sigils" role="group" aria-label="Atmosphere controls">
+      <button type="button" id="sigil-sound" class="sigil" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path class="sigil-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+          <path class="sigil-off" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+      </button>
+      <button type="button" id="sigil-motion" class="sigil" aria-label="Pause ambient motion" title="Pause motion">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sigil-on"><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></g>
+          <polygon class="sigil-off" points="8,6 19,12 8,18"/>
+        </svg>
+      </button>
+      <button type="button" id="sigil-prism" class="sigil sigil-prism" aria-label="Toggle Prism flow mode" aria-pressed="false" title="From Glitch to Glory — Prism mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,3 21,19 3,19"/>
+          <path d="M12 3v16M7.5 11l9 0" opacity=".45"/>
+        </svg>
+      </button>
+    </div>
+
+    <button type="button" class="compass" id="compass-btn" aria-label="Align compass north" title="Reset north alignment">
+      <span>N</span>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M30 5 38 30 30 55 22 30Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M30 5V30H38Z" fill="currentColor"/>
+        <path d="M5 30H55M30 5V55" stroke="currentColor" opacity=".3"/>
+      </svg>
+    </button>
+
+    <div class="controls" aria-label="Map controls">
+      <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+      <span></span>
+      <button type="button" id="reset" aria-label="Reset map view" title="Reset view">⌂</button>
+      <button type="button" id="daynight" aria-label="Switch to night" title="Day / Night">☾</button>
+    </div>
+
+    <div class="gesture-hint" id="hint">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M9 12V5a2 2 0 0 1 4 0v6l2-1 5 3-1 7H9l-5-7a2 2 0 0 1 3-2l2 2"/>
+      </svg>
+      <span class="hint-desktop">Drag to wander · Scroll to zoom · Space to pulse · / terminal</span>
+      <span class="hint-mobile">Drag to wander · Pinch to zoom · Tap an island</span>
+    </div>
+
+    <nav class="dock" aria-label="Explore the city">
+      <button type="button" data-place="about"><span>✳</span><b>@theafr</b></button>
+      <button type="button" data-place="projects"><span>⌘</span><b>GitHub</b></button>
+      <button type="button" data-place="career"><span>▥</span><b>Career</b></button>
+      <button type="button" data-place="tools"><span>›_</span><b>Terminal</b></button>
+      <button type="button" data-place="family"><span>♡</span><b>Dad</b></button>
+      <button type="button" data-place="hobbies"><span>☀</span><b>Stay sharp</b></button>
+    </nav>
+
+    <div class="footer-left">AN ONGOING WORK IN PROGRESS <span>✳</span></div>
+    <div class="footer-right">MADE WITH INTENTION, BY ANDREW</div>
+  </main>
+
+  <section id="cmd-bar" class="cmd-bar" aria-label="Interactive mind terminal" hidden>
+    <div class="cmd-head">
+      <span class="cmd-title"><i>›_</i> ANDREW.OS · LIVE PROMPT</span>
+      <div class="cmd-chips" aria-label="Quick commands">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="ls">ls</button>
+        <button type="button" data-cmd="pulse">pulse</button>
+        <button type="button" data-cmd="prism">prism</button>
+        <button type="button" data-cmd="whoami">whoami</button>
+      </div>
+      <button type="button" id="cmd-close" class="cmd-close" aria-label="Close terminal">×</button>
+    </div>
+    <div id="cmd-log" class="cmd-log" role="log" aria-live="polite"></div>
+    <form id="cmd-form" class="cmd-form" autocomplete="off">
+      <label for="cmd-input" class="cmd-prompt">theafr@palace:~$</label>
+      <input id="cmd-input" type="text" spellcheck="false" placeholder="Type a command (help, goto github, prism, pulse)…" aria-label="Terminal command">
+      <button type="submit" class="cmd-run">Run ↵</button>
+    </form>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="shade" hidden></div>
+  <aside id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <button type="button" id="close" aria-label="Close story">×</button>
+    <div id="detail-content"></div>
+    <div class="detail-bottom">
+      <button type="button" id="back-map">⌂ &nbsp; Back to the city</button>
+      <button type="button" id="next-place">Next corner <span>✳</span></button>
+    </div>
+  </aside>
+
+  <div id="loading">
+    <span class="load-star">✳</span>
+    <p>A little world is taking shape…</p>
+  </div>
+
+  <div id="fallback" hidden>
+    <h2>Your next corner is one tap away.</h2>
+    <p>The 3D map couldn’t start on this browser. You can still explore every story using the navigation below.</p>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
