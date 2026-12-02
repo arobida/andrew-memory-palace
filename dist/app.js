@@ -1,9 +1,11 @@
 import * as THREE from './assets/three.module.js';
 import { CanvasRenderer } from './canvas-renderer.js';
 import { OrbitControls } from './assets/OrbitControls.js';
+import { SoundEngine } from './sound.js';
 
-const $ = s => document.querySelector(s);
+const $ = (s) => document.querySelector(s);
 const mobile = () => innerWidth < 600;
+const sound = new SoundEngine();
 
 const ICONS = {
   about: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
@@ -218,6 +220,11 @@ const places = [
           <div><span class="t-key">web</span>     <span class="t-val">React · Next.js · Astro · TypeScript</span></div>
           <div><span class="t-key">shell</span>   <span class="t-val">Bun · Deno · Bash · custom CLIs</span></div>
         </div>
+        <div class="terminal-actions">
+          <button type="button" data-inline-cmd="open">open live prompt /</button>
+          <button type="button" data-inline-cmd="pulse">pulse</button>
+          <button type="button" data-inline-cmd="prism">prism</button>
+        </div>
       </div>
       <div class="stack-list">
         <article class="stack-group">
@@ -329,7 +336,7 @@ const places = [
 ];
 
 const C = {
-  water: '#1ec8d4', waterNight: '#093444',
+  water: '#1ec8d4', waterNight: '#093444', waterPrism: '#351854', skyPrism: '#241138',
   shoal: '#5ee8e8', shoalNight: '#125a6c',
   sky: '#7ec8e8', skyNight: '#0d2430',
   pcb: '#0c4b39', pcbDark: '#073125', pcbEdge: '#156a52',
@@ -342,12 +349,24 @@ const C = {
   crimson: '#8c1d24', plum: '#3b244c', indigo: '#262152'
 };
 
-let active = null, lastFocus = null, scene, camera, renderer, controls, night = false, goal = null, goalZoom = 1;
+
+const islandRadii = { about: 2.45, projects: 2.58, career: 2.52, tools: 2.52, family: 2.48, hobbies: 2.75 };
+const outerIslets = [[-12.2, -7.2, 1.05], [-8.6, -12, 0.72], [11.6, -9.2, 0.95], [13.5, 5.4, 0.68], [-8.5, 10.4, 0.82], [9.2, 11, 0.58]];
+
+let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, controls, goal = null, goalZoom = 1;
+let mood = 'day';
+const moodBlend = { night: 0, prism: 0 };
+let paused = false, toastTimer = null, completedNotified = false;
 const labels = [], roofs = [], cutaways = [], boats = [], ripples = [], neonMats = [], shoalMats = [];
 const spinners = [], pulses = [], sways = [], twinkling = [], beaconBeams = [];
+const visited = new Set();
+const islandState = new Map();
 let actuatorArm = null;
 let time = 0, hemi, sun, water;
+let crtCanvas = null, crtCtx = null, crtTex = null, crtStatusLine = 'ready.';
+let waterUniforms = null, rippleIdx = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMotionPaused = () => reduced || paused;
 
 function renderDetailDots() {
   const wrap = $('#detail-dots');
@@ -367,12 +386,27 @@ function openPlace(id) {
   active = id;
   lastFocus = document.activeElement;
   const next = places[(idx + 1) % places.length];
+  sound.playPlace(idx);
+  markVisited(id);
+  const st = islandState.get(id);
+  if (st) st.hopVel = Math.max(st.hopVel, 0.14);
+  spawnRipple(p.x, p.z, 0.9);
 
   $('#detail').dataset.place = id;
   $('#detail-badge').innerHTML = `<span class="detail-badge-icon" aria-hidden="true">${ICONS[id]}</span><span>${p.title}</span><span class="detail-badge-coord">${p.coord}</span>`;
   $('#detail-content').innerHTML = `<h2 id="detail-title">${p.heading}</h2><div class="lead">${p.lead}</div>${p.body}`;
   $('#next-place-label').textContent = `Next: ${next.title}`;
   renderDetailDots();
+  $('#detail-content').querySelectorAll('[data-inline-cmd]').forEach((btn) => {
+    btn.onclick = () => {
+      if (btn.dataset.inlineCmd === 'open') {
+        closePlace();
+        openTerminal();
+      } else {
+        executeCommand(btn.dataset.inlineCmd, { silentOpen: true });
+      }
+    };
+  });
 
   $('#detail').hidden = false;
   $('#detail-content').scrollTop = 0;
@@ -391,6 +425,7 @@ function openPlace(id) {
 }
 
 function closePlace() {
+  if (active) sound.playClose();
   active = null;
   $('#detail').hidden = true;
   $('#shade').hidden = true;
@@ -406,23 +441,377 @@ function closePlace() {
   lastFocus?.focus();
 }
 
-document.querySelectorAll('[data-place]').forEach(b => (b.onclick = () => openPlace(b.dataset.place)));
+// Toast notifications
+function showToast(msg, duration = 2600) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, duration);
+}
+
+// Discovery progress
+function markVisited(id) {
+  const prevSize = visited.size;
+  visited.add(id);
+  document.querySelectorAll(`[data-place="${id}"]`).forEach((b) => b.classList.add('visited'));
+  const badge = $('#discovery-count');
+  if (badge) {
+    const done = visited.size === places.length;
+    badge.classList.toggle('complete', done);
+    badge.querySelector('span').textContent = done
+      ? `${visited.size} / ${places.length} · all corners found`
+      : `${visited.size} / ${places.length} explored`;
+  }
+  if (visited.size === places.length && prevSize < places.length && !completedNotified) {
+    completedNotified = true;
+    sound.playComplete();
+    triggerPulse(true);
+    showToast('All 6 corners explored — welcome inside Andrew’s mind.', 4000);
+  }
+}
+// Mood system: day | night | prism
+function setMood(nextMood, { announce = true } = {}) {
+  mood = nextMood;
+  document.body.classList.toggle('night', mood === 'night');
+  document.body.classList.toggle('prism', mood === 'prism');
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', mood === 'prism' ? '#241138' : mood === 'night' ? '#0c2230' : '#1ec8d4');
+  }
+
+  const dayBtn = $('#daynight');
+  if (dayBtn) {
+    const label = mood === 'night' ? 'Switch to day mode' : 'Switch to night mode';
+    dayBtn.setAttribute('aria-label', label);
+    dayBtn.title = label;
+  }
+
+  const prismBtn = $('#sigil-prism');
+  if (prismBtn) {
+    prismBtn.setAttribute('aria-pressed', String(mood === 'prism'));
+  }
+
+  if (renderer?.isSoftware && water) {
+    const col = mood === 'prism' ? C.waterPrism : mood === 'night' ? C.waterNight : C.water;
+    water.material = material(col, { roughness: 0.35, metalness: 0.12 });
+    renderer.last = '';
+  }
+
+  sound.playModeShift(mood);
+  spawnRipple(0, 0, 1.25);
+
+  if (announce) {
+    const labelsMap = {
+      day: 'Tropical Day — sunlit lagoon',
+      night: 'Neon Night — bioluminescent tide',
+      prism: 'Prism Flow — From Glitch to Glory',
+    };
+    showToast(labelsMap[mood]);
+  }
+  updateCrtScreen(`mood:${mood}`);
+}
+
+// Circuit surge pulse
+function triggerPulse(quiet = false) {
+  if (!quiet) sound.playPulse();
+  spawnRipple(0, 0, 1.55);
+  places.forEach((p) => {
+    const st = islandState.get(p.id);
+    if (!st) return;
+    const dist = Math.hypot(p.x, p.z);
+    setTimeout(() => {
+      st.hopVel = 0.22;
+      spawnRipple(p.x, p.z, 0.75);
+    }, Math.round(dist * 28));
+  });
+  pulses.forEach((pkt) => {
+    pkt.boost = 2.8;
+  });
+  updateCrtScreen('pulse >> ok');
+}
+
+function spawnRipple(x, z, strength = 1.0) {
+  if (!waterUniforms) return;
+  waterUniforms.uRipples.value[rippleIdx].set(x, z, time, strength);
+  rippleIdx = (rippleIdx + 1) % 4;
+}
+
+// Live Interactive Terminal
+const cmdHistory = [];
+let cmdHistoryPos = -1;
+
+function appendLog(text, kind = 'out') {
+  const log = $('#cmd-log');
+  if (!log) return;
+  const line = document.createElement('div');
+  line.className = `cmd-line ${kind}`;
+  line.textContent = text;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function openTerminal() {
+  const bar = $('#cmd-bar');
+  if (!bar) return;
+  if (!$('#cmd-log').childElementCount) {
+    appendLog('ANDREW.OS v2.6 · cyber-tropical memory palace', 'out');
+    appendLog('Type "help" for commands, or click a chip above.', 'out');
+  }
+  bar.hidden = false;
+  $('#cmd-input')?.focus();
+}
+
+function closeTerminal() {
+  const bar = $('#cmd-bar');
+  if (bar) bar.hidden = true;
+}
+
+function resolvePlace(query) {
+  const q = query.toLowerCase().trim().replace(/^[@#/]+/, '');
+  return places.find((p) => p.id === q || p.title.toLowerCase() === q || p.aliases.includes(q));
+}
+
+function executeCommand(raw, { silentOpen = false } = {}) {
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+  if (!silentOpen) {
+    appendLog(`$ ${trimmed}`, 'in');
+    cmdHistory.unshift(trimmed);
+    if (cmdHistory.length > 30) cmdHistory.pop();
+    cmdHistoryPos = -1;
+  }
+
+  const [cmdRaw, ...rest] = trimmed.split(/\s+/);
+  const cmd = cmdRaw.toLowerCase();
+  const arg = rest.join(' ');
+  let ok = true;
+
+  switch (cmd) {
+    case 'help':
+    case '?':
+      appendLog('Commands: ls · goto <place> · whoami · stack · repos · resume');
+      appendLog('World:    day · night · prism · pulse · sound on|off · pause · play · reset · clear');
+      break;
+    case 'ls':
+    case 'places':
+    case 'islands':
+      appendLog(places.map((p) => `${p.id.padEnd(9)} ${p.title}`).join('\n'));
+      break;
+    case 'whoami':
+      appendLog('Andrew Robida (@theafr) — Solo developer, Marine veteran, Dad. Based in Israel.');
+      break;
+    case 'stack':
+      appendLog('Edge/Cloud: Cloudflare Workers, Hono, AWS Lambda, SST, TypeScript');
+      appendLog('Apple:      Swift, SwiftUI, Core ML');
+      appendLog('Web & CLI:  React, Next.js, Astro, Rust, Bun, Deno');
+      break;
+    case 'repos':
+    case 'github':
+      appendLog('smcli (Rust) · swift-pass (Swift) · dibs (TS/MCP) · llmate (Deno)');
+      appendLog('Tip: run "goto github" to inspect each project.');
+      break;
+    case 'resume':
+      window.open('assets/andrew-robida-resume.pdf', '_blank', 'noopener');
+      appendLog('Opening andrew-robida-resume.pdf in a new tab.');
+      break;
+    case 'goto':
+    case 'cd':
+    case 'open': {
+      const target = resolvePlace(arg);
+      if (target) {
+        appendLog(`Flying to ${target.title}…`);
+        closeTerminal();
+        openPlace(target.id);
+      } else {
+        ok = false;
+        appendLog(`Unknown corner "${arg || ''}". Try: ${places.map((p) => p.id).join(', ')}`, 'warn');
+      }
+      break;
+    }
+    case 'day':
+      setMood('day');
+      appendLog('Atmosphere set to Tropical Day.');
+      break;
+    case 'night':
+      setMood('night');
+      appendLog('Atmosphere set to Neon Night.');
+      break;
+    case 'prism':
+    case 'glitch':
+    case 'vibe':
+    case 'psycho':
+      setMood(mood === 'prism' && cmd === 'prism' ? 'day' : 'prism');
+      appendLog(mood === 'prism' ? 'Prism flow engaged — From Glitch to Glory.' : 'Returned to Tropical Day.');
+      break;
+    case 'pulse':
+    case 'jump':
+    case 'ping':
+    case 'roar':
+      triggerPulse();
+      appendLog('Circuit surge sent across all 5 gold bridges.');
+      break;
+    case 'sound': {
+      const want = arg.toLowerCase() === 'off' ? false : arg.toLowerCase() === 'on' ? true : !sound.enabled;
+      const nowOn = sound.setEnabled(want);
+      $('#sigil-sound')?.setAttribute('aria-pressed', String(nowOn));
+      appendLog(`Ambient synth & chimes: ${nowOn ? 'ON' : 'OFF'}.`);
+      break;
+    }
+    case 'pause':
+      setMotionPaused(true);
+      appendLog('Ambient motion paused.');
+      break;
+    case 'play':
+    case 'resume-motion':
+      setMotionPaused(false);
+      appendLog('Ambient motion resumed.');
+      break;
+    case 'reset':
+      closePlace();
+      resetCamera();
+      appendLog('Camera centered over the archipelago.');
+      break;
+    case 'clear':
+    case 'cls':
+      if ($('#cmd-log')) $('#cmd-log').innerHTML = '';
+      break;
+    case 'sudo':
+      appendLog('Nice try. Only David, Ethan, and Zoe have root here.', 'warn');
+      break;
+    default: {
+      const maybePlace = resolvePlace(trimmed);
+      if (maybePlace) {
+        appendLog(`Flying to ${maybePlace.title}…`);
+        closeTerminal();
+        openPlace(maybePlace.id);
+      } else {
+        ok = false;
+        appendLog(`command not found: ${cmd}. Type "help" to see what runs here.`, 'warn');
+      }
+    }
+  }
+
+  sound.playCommand(ok);
+  updateCrtScreen(`$ ${trimmed.slice(0, 14)}`);
+}
+
+function setMotionPaused(nextPaused) {
+  paused = Boolean(nextPaused);
+  document.body.classList.toggle('motion-paused', paused);
+  const btn = $('#sigil-motion');
+  if (btn) {
+    btn.dataset.paused = String(paused);
+    btn.setAttribute('aria-label', paused ? 'Resume ambient motion' : 'Pause ambient motion');
+    btn.title = paused ? 'Resume motion' : 'Pause motion';
+  }
+}
+
+// Wire DOM events
+document.querySelectorAll('[data-place]').forEach((b) => {
+  b.onclick = () => openPlace(b.dataset.place);
+});
 $('#close').onclick = closePlace;
 $('#back-map').onclick = closePlace;
 $('#shade').onclick = closePlace;
-$('.brand').onclick = e => { e.preventDefault(); closePlace(); resetCamera(); };
-$('#next-place').onclick = () => openPlace(places[(places.findIndex(p => p.id === active) + 1) % places.length].id);
+$('.brand').onclick = (e) => {
+  e.preventDefault();
+  closePlace();
+  resetCamera();
+};
+$('#next-place').onclick = () => {
+  const next = places[(places.findIndex((p) => p.id === active) + 1) % places.length];
+  openPlace(next.id);
+};
 $('#start').onclick = () => openPlace('about');
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closePlace();
-  if (e.key === 'Tab' && !$('#detail').hidden) {
-    const f = [...$('#detail').querySelectorAll('button,a')], first = f[0], last = f.at(-1);
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+$('#pulse-btn').onclick = () => triggerPulse();
+$('#open-cmd').onclick = () => {
+  const bar = $('#cmd-bar');
+  if (bar.hidden) openTerminal();
+  else closeTerminal();
+};
+$('#cmd-close').onclick = closeTerminal;
+$('#cmd-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('#cmd-input');
+  executeCommand(input.value);
+  input.value = '';
+});
+$('#cmd-input').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' && cmdHistory.length) {
+    e.preventDefault();
+    cmdHistoryPos = Math.min(cmdHistory.length - 1, cmdHistoryPos + 1);
+    e.target.value = cmdHistory[cmdHistoryPos];
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    cmdHistoryPos = Math.max(-1, cmdHistoryPos - 1);
+    e.target.value = cmdHistoryPos >= 0 ? cmdHistory[cmdHistoryPos] : '';
+  } else if (e.key.length === 1) {
+    sound.playKey();
   }
 });
+document.querySelectorAll('[data-cmd]').forEach((btn) => {
+  btn.onclick = () => executeCommand(btn.dataset.cmd);
+});
 
+$('#sigil-sound').onclick = () => {
+  const on = sound.toggle();
+  $('#sigil-sound').setAttribute('aria-pressed', String(on));
+  showToast(on ? 'Ambient ocean & synth chimes on' : 'Sound muted');
+};
+$('#sigil-motion').onclick = () => {
+  setMotionPaused(!paused);
+  showToast(paused ? 'Ambient motion paused' : 'Ambient motion resumed');
+};
+$('#sigil-prism').onclick = () => {
+  setMood(mood === 'prism' ? 'day' : 'prism');
+};
+$('#compass-btn').onclick = () => {
+  resetCamera();
+  sound.playHover();
+  showToast('N · Aligned north');
+};
+
+document.addEventListener('keydown', (e) => {
+  const inInput = document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA';
+
+  if (e.key === 'Escape') {
+    if (!$('#cmd-bar').hidden) {
+      closeTerminal();
+      return;
+    }
+    if (!$('#detail').hidden) closePlace();
+    return;
+  }
+
+  if (e.key === 'Tab' && !$('#detail').hidden) {
+    const f = [...$('#detail').querySelectorAll('button,a')];
+    const first = f[0];
+    const last = f.at(-1);
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+    return;
+  }
+
+  if (inInput) return;
+
+  if (e.key === '/') {
+    e.preventDefault();
+    openTerminal();
+  } else if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+    e.preventDefault();
+    triggerPulse();
+  }
+});
 let seed = 204;
 function rnd() {
   seed = (seed * 16807) % 2147483647;
@@ -440,7 +829,7 @@ function neon(color, dayIntensity = 0.6, nightIntensity = 1.65) {
   const m = new THREE.MeshStandardMaterial({
     color,
     emissive: color,
-    emissiveIntensity: night ? nightIntensity : dayIntensity,
+    emissiveIntensity: dayIntensity,
     roughness: 0.3,
     metalness: 0.18
   });
@@ -595,6 +984,7 @@ function island(p, r, { tech = true, bulbColor = C.neonLime, foliage = 11 } = {}
   g.userData.place = p.id;
   scene.add(g);
   p.group = g;
+  islandState.set(p.id, { group: g, baseY: 0, hopY: 0, hopVel: 0, hoverLift: 0 });
   pcbPlate(g, r, { tech });
 
   for (let i = 0; i < foliage; i++) {
@@ -798,7 +1188,203 @@ function buoy(x, z) {
   top.castShadow = false;
   twinkling.push({ mat: top.material, phase: rnd() * 6 });
 }
+// Custom GLSL Liquid Ocean Shader (poster-banded tropical currents + island foam rings + interactive ripples + Prism marbling)
+function createOceanMaterial() {
+  const islandVecs = [
+    ...places.map((p) => new THREE.Vector3(p.x, p.z, islandRadii[p.id] * 1.12)),
+    ...outerIslets.map(([x, z, r]) => new THREE.Vector3(x, z, r * 1.05)),
+  ];
 
+  waterUniforms = {
+    uTime: { value: 0 },
+    uNight: { value: 0 },
+    uPrism: { value: 0 },
+    uFogColor: { value: new THREE.Color(C.sky) },
+    uIslands: { value: islandVecs },
+    uRipples: {
+      value: [
+        new THREE.Vector4(0, 0, -99, 0),
+        new THREE.Vector4(0, 0, -99, 0),
+        new THREE.Vector4(0, 0, -99, 0),
+        new THREE.Vector4(0, 0, -99, 0),
+      ],
+    },
+  };
+
+  return new THREE.ShaderMaterial({
+    uniforms: waterUniforms,
+    vertexShader: `
+      varying vec3 vWorld;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uNight;
+      uniform float uPrism;
+      uniform vec3 uFogColor;
+      uniform vec3 uIslands[12];
+      uniform vec4 uRipples[4];
+      varying vec3 vWorld;
+
+      // Smooth organic wave folding for marbled liquid bands
+      float liquidField(vec2 p, float t) {
+        vec2 q = p * 0.14;
+        float w1 = sin(q.x * 1.3 + t * 0.55 + cos(q.y * 1.1 - t * 0.35));
+        float w2 = cos(q.y * 1.5 - t * 0.42 + sin(q.x * 1.2 + q.y * 0.6 + t * 0.25));
+        float w3 = sin((q.x - q.y) * 1.9 + t * 0.48 + w1 * 1.35);
+        return (w1 + w2 + w3) * 0.3333;
+      }
+
+      vec3 prismPalette(float phase) {
+        vec3 c0 = vec3(0.96, 0.43, 0.28); // sunset coral
+        vec3 c1 = vec3(0.97, 0.76, 0.24); // warm gold
+        vec3 c2 = vec3(0.90, 0.28, 0.58); // electric magenta
+        vec3 c3 = vec3(0.14, 0.82, 0.80); // cyber aqua
+        vec3 c4 = vec3(0.32, 0.16, 0.54); // cosmic violet
+        float s = fract(phase) * 5.0;
+        float idx = floor(s);
+        float f = smoothstep(0.12, 0.88, fract(s));
+        if (idx < 0.5) return mix(c0, c1, f);
+        if (idx < 1.5) return mix(c1, c2, f);
+        if (idx < 2.5) return mix(c2, c3, f);
+        if (idx < 3.5) return mix(c3, c4, f);
+        return mix(c4, c0, f);
+      }
+
+      void main() {
+        vec2 p = vWorld.xz;
+        float t = uTime;
+        float f = liquidField(p, t);
+
+        // Subtle posterized contour steps
+        float band = floor((f * 0.5 + 0.5) * 6.0) / 6.0;
+        float smoothBand = mix(f * 0.5 + 0.5, band, 0.42);
+
+        // Day tropical sea
+        vec3 dayDeep = vec3(0.10, 0.68, 0.77);
+        vec3 dayMid  = vec3(0.16, 0.81, 0.85);
+        vec3 dayHi   = vec3(0.45, 0.90, 0.92);
+        vec3 colDay  = mix(dayDeep, dayMid, smoothstep(0.15, 0.68, smoothBand));
+        colDay = mix(colDay, dayHi, smoothstep(0.72, 0.95, smoothBand) * 0.55);
+
+        // Night neon lagoon
+        vec3 nightDeep = vec3(0.035, 0.14, 0.21);
+        vec3 nightMid  = vec3(0.055, 0.23, 0.32);
+        vec3 nightGlow = vec3(0.16, 0.78, 0.76);
+        vec3 colNight  = mix(nightDeep, nightMid, smoothBand);
+        float bioThread = smoothstep(0.76, 0.9, abs(sin(f * 6.283 + t * 0.4)));
+        colNight += nightGlow * bioThread * 0.16;
+
+        // Prism ("From Glitch to Glory") poster-marbled liquid
+        float radial = length(p) * 0.045;
+        float prismPhase = radial - t * 0.09 + f * 0.72;
+        vec3 colPrism = prismPalette(prismPhase);
+        // Fine ink contour line along poster band seams in prism mode
+        float seam = abs(fract(prismPhase * 5.0) - 0.5);
+        float inkLine = 1.0 - smoothstep(0.43, 0.485, seam);
+        colPrism = mix(vec3(0.08, 0.05, 0.12), colPrism, mix(1.0, inkLine, 0.55));
+
+        vec3 col = mix(colDay, colNight, uNight);
+        col = mix(col, colPrism, uPrism);
+
+        // Concentric animated foam rings around every island & islet
+        float minDist = 99.0;
+        for (int i = 0; i < 12; i++) {
+          vec3 isl = uIslands[i];
+          float d = length(p - isl.xy) - isl.z;
+          minDist = min(minDist, d);
+        }
+
+        if (minDist < 2.2) {
+          float shoreGlow = smoothstep(1.8, 0.0, minDist);
+          vec3 shallowCol = mix(vec3(0.48, 0.93, 0.90), vec3(0.15, 0.65, 0.68), uNight);
+          shallowCol = mix(shallowCol, vec3(0.98, 0.84, 0.42), uPrism * 0.7);
+          col = mix(col, shallowCol, shoreGlow * 0.45);
+
+          float ringWave = sin(minDist * 5.2 - t * 2.2 + f * 1.4);
+          float foam = smoothstep(0.72, 0.92, ringWave) * smoothstep(1.55, 0.05, minDist);
+          float innerFoam = smoothstep(0.28, 0.02, minDist);
+          vec3 foamCol = mix(vec3(0.94, 0.99, 0.98), vec3(0.32, 0.92, 0.86), uNight * 0.7);
+          foamCol = mix(foamCol, vec3(1.0, 0.94, 0.75), uPrism);
+          col = mix(col, foamCol, clamp(foam * 0.58 + innerFoam * 0.72, 0.0, 0.85));
+        }
+
+        // Interactive click & Space-pulse expanding ripples
+        for (int i = 0; i < 4; i++) {
+          vec4 rip = uRipples[i];
+          float age = t - rip.z;
+          if (age > 0.0 && age < 3.6 && rip.w > 0.0) {
+            float rad = age * 6.8;
+            float dist = abs(length(p - rip.xy) - rad);
+            float ring = smoothstep(0.42, 0.04, dist) * (1.0 - age / 3.6) * rip.w;
+            vec3 ripCol = mix(vec3(0.96, 1.0, 0.98), vec3(0.18, 0.94, 0.85), uNight);
+            ripCol = mix(ripCol, vec3(0.98, 0.92, 0.42), uPrism);
+            col = mix(col, ripCol, clamp(ring * 0.78, 0.0, 0.9));
+          }
+        }
+
+        // Soft distance horizon blend into sky
+        float distFromCenter = length(p);
+        float fog = smoothstep(26.0, 74.0, distFromCenter);
+        col = mix(col, uFogColor, fog);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+}
+
+// Live CRT Screen Texture on the Terminal Tower
+function createCrtTexture() {
+  crtCanvas = document.createElement('canvas');
+  crtCanvas.width = 512;
+  crtCanvas.height = 256;
+  crtCtx = crtCanvas.getContext('2d');
+  crtTex = new THREE.CanvasTexture(crtCanvas);
+  crtTex.colorSpace = THREE.SRGBColorSpace;
+  drawCrtFrame(true);
+  return crtTex;
+}
+
+function updateCrtScreen(line) {
+  crtStatusLine = line;
+  drawCrtFrame(true);
+}
+
+function drawCrtFrame(cursorOn) {
+  if (!crtCtx || !crtTex) return;
+  const ctx = crtCtx;
+  ctx.fillStyle = '#061510';
+  ctx.fillRect(0, 0, 512, 256);
+
+  // Subtle scanlines
+  ctx.fillStyle = 'rgba(46, 240, 216, 0.06)';
+  for (let y = 0; y < 256; y += 6) ctx.fillRect(0, y, 512, 2);
+
+  ctx.strokeStyle = '#2ef0d8';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(10, 10, 492, 236);
+
+  ctx.fillStyle = '#c6ff4a';
+  ctx.font = 'bold 46px monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('>_ ANDREW.OS', 34, 78);
+
+  ctx.fillStyle = '#2ef0d8';
+  ctx.font = '600 36px monospace';
+  const line = crtStatusLine.slice(0, 17);
+  ctx.fillText(line + (cursorOn ? ' █' : ''), 34, 158);
+
+  ctx.fillStyle = '#5eb8a8';
+  ctx.font = '500 22px monospace';
+  ctx.fillText('press / to cast', 34, 214);
+  crtTex.needsUpdate = true;
+}
 function makeCity() {
   // =========================================================================
   // 1. @theafr — CENTRAL PROCESSOR HUB & ARCHITECT'S STUDIO
@@ -1062,7 +1648,7 @@ function makeCity() {
   // Large procedural live-styled Terminal Screen Facade on the monolith
   const termScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(1.26, 0.96),
-    screenTexture(['$ smcli --ai', '$ swift-pass', '$ dibs status', '$ llmate .'], '#071512', '#b9ff4a')
+    new THREE.MeshBasicMaterial({ map: createCrtTexture(), toneMapped: false })
   );
   termScreen.position.set(0, 2.1, 0.52);
   term.add(termScreen);
@@ -1336,7 +1922,6 @@ function makeCity() {
     rock(g, r * 0.75, 0.2, 0.11);
   }
 }
-
 function setup() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(C.sky);
@@ -1370,7 +1955,14 @@ function setup() {
   scene.add(sun);
   scene.add(new THREE.AmbientLight('#dcfbff', 0.42));
 
-  water = mesh(new THREE.PlaneGeometry(250, 250), C.water, scene, 0, -0.18, 0, { roughness: 0.34, metalness: 0.12 });
+  if (renderer.isSoftware) {
+    water = mesh(new THREE.PlaneGeometry(250, 250), C.water, scene, 0, -0.18, 0, { roughness: 0.34, metalness: 0.12 });
+  } else {
+    water = new THREE.Mesh(new THREE.PlaneGeometry(250, 250, 1, 1), createOceanMaterial());
+    water.position.y = -0.18;
+    water.receiveShadow = false;
+    scene.add(water);
+  }
   water.rotation.x = -Math.PI / 2;
   water.castShadow = false;
 
@@ -1421,40 +2013,36 @@ function setup() {
   renderer.domElement.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, t: performance.now() };
   });
+  const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.18);
+  const waterHit = new THREE.Vector3();
+  const setHovered = (id) => {
+    if (id === hoveredId) return;
+    hoveredId = id;
+    labels.forEach(l => l.el.classList.toggle('hovered', l.p.id === id));
+    if (id) sound.playHover();
+  };
   renderer.domElement.addEventListener('pointermove', e => {
-    if (renderer.isSoftware) return;
-    renderer.domElement.style.cursor = hitPlace(e) ? 'pointer' : 'grab';
+    if (renderer.isSoftware || e.pointerType === 'touch') return;
+    const found = hitPlace(e);
+    setHovered(found);
+    renderer.domElement.style.cursor = found ? 'pointer' : 'grab';
   });
+  renderer.domElement.addEventListener('pointerleave', () => setHovered(null));
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 || performance.now() - down.t > 500) return;
     const found = hitPlace(e);
-    if (found) openPlace(found);
+    if (found) {
+      openPlace(found);
+    } else if (ray.ray.intersectPlane(waterPlane, waterHit)) {
+      spawnRipple(waterHit.x, waterHit.z, 0.8);
+      sound.playRipple();
+    }
   });
 
   $('#zoom-in').onclick = () => { goalZoom = Math.min(3.8, camera.zoom * 1.25); };
   $('#zoom-out').onclick = () => { goalZoom = Math.max(0.65, camera.zoom / 1.25); };
   $('#reset').onclick = () => { closePlace(); resetCamera(); };
-  $('#daynight').onclick = () => {
-    night = !night;
-    document.body.classList.toggle('night', night);
-    scene.background.set(night ? C.skyNight : C.sky);
-    scene.fog.color.copy(scene.background);
-    water.material = material(night ? C.waterNight : C.water, { roughness: 0.34, metalness: 0.12 });
-    const rippleMat = material(night ? '#1c5f72' : '#c8f8f5');
-    ripples.forEach(r => { r.material = rippleMat; });
-    shoalMats.forEach(m => {
-      m.color.set(night ? C.shoalNight : C.shoal);
-      m.opacity = night ? 0.36 : 0.48;
-    });
-    hemi.intensity = night ? 0.92 : 2.45;
-    sun.intensity = night ? 1.18 : 3.45;
-    sun.color.set(night ? '#8fc4e8' : '#fff2d2');
-    neonMats.forEach(m => {
-      m.emissiveIntensity = night ? (m.userData?.nightIntensity ?? 1.65) : (m.userData?.dayIntensity ?? 0.6);
-    });
-    $('#daynight').setAttribute('aria-label', night ? 'Switch to day mode' : 'Switch to night mode');
-    $('#daynight').setAttribute('title', night ? 'Switch to day mode' : 'Switch to night mode');
-  };
+  $('#daynight').onclick = () => setMood(mood === 'night' ? 'day' : 'night');
 
   animate();
 }
@@ -1477,11 +2065,64 @@ function resetCamera() {
   goal = new THREE.Vector3(0, 0, 0);
   goalZoom = 1;
 }
-
 const projected = new THREE.Vector3();
+const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight), skyPrism = new THREE.Color(C.skyPrism);
+const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8'), sunPrism = new THREE.Color('#ff9ee8');
+const shoalDay = new THREE.Color(C.shoal), shoalNight = new THREE.Color(C.shoalNight);
+const tmpColor = new THREE.Color();
+let lastFrame = performance.now(), crtBlinkAt = 0;
 function animate() {
   requestAnimationFrame(animate);
-  time += 0.014;
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  const motion = !isMotionPaused();
+  if (motion) time += dt * 0.84;
+
+  const k = reduced ? 1 : Math.min(1, dt * 3.2);
+  moodBlend.night += ((mood === 'night' ? 1 : 0) - moodBlend.night) * k;
+  moodBlend.prism += ((mood === 'prism' ? 1 : 0) - moodBlend.prism) * k;
+  const nb = moodBlend.night, pb = moodBlend.prism, dark = Math.min(1, nb + pb);
+
+  tmpColor.copy(skyDay).lerp(skyNight, nb).lerp(skyPrism, pb);
+  scene.background.copy(tmpColor);
+  scene.fog.color.copy(tmpColor);
+  hemi.intensity = 2.45 - 1.53 * dark;
+  sun.intensity = 3.45 - 2.27 * dark;
+  sun.color.copy(sunDay).lerp(sunNight, nb).lerp(sunPrism, pb);
+  neonMats.forEach(m => {
+    const d = m.userData?.dayIntensity ?? 0.6, n = m.userData?.nightIntensity ?? 1.65;
+    m.emissiveIntensity = d + (n - d) * dark + pb * 0.35;
+  });
+  shoalMats.forEach(m => {
+    m.color.copy(shoalDay).lerp(shoalNight, dark);
+    m.opacity = 0.48 - 0.12 * dark;
+  });
+  if (waterUniforms) {
+    waterUniforms.uTime.value = time;
+    waterUniforms.uNight.value = nb;
+    waterUniforms.uPrism.value = pb;
+    waterUniforms.uFogColor.value.copy(tmpColor);
+  }
+
+  const compass = $('#compass-btn svg');
+  if (compass) {
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    compass.style.transform = `rotate(${(az * 180) / Math.PI}deg)`;
+  }
+
+  islandState.forEach((st, id) => {
+    st.hopVel -= dt * 0.9;
+    st.hopY = Math.max(0, st.hopY + st.hopVel * dt * 12);
+    if (st.hopY === 0) st.hopVel = Math.max(0, st.hopVel);
+    st.hoverLift += ((hoveredId === id ? 0.12 : 0) - st.hoverLift) * Math.min(1, dt * 8);
+    st.group.position.y = st.baseY + (reduced ? 0 : st.hopY + st.hoverLift);
+  });
+
+  if (now > crtBlinkAt) {
+    crtBlinkAt = now + 530;
+    drawCrtFrame(Math.floor(now / 530) % 2 === 0);
+  }
 
   if (goal) {
     const delta = goal.clone().sub(controls.target).multiplyScalar(reduced ? 1 : 0.06);
@@ -1502,7 +2143,7 @@ function animate() {
     r.mesh.position.y = THREE.MathUtils.lerp(r.mesh.position.y, wanted, reduced ? 1 : 0.07);
   }
 
-  if (!reduced && !renderer.isSoftware) {
+  if (motion && !renderer.isSoftware) {
     boats.forEach(({ g, x, z, phase }) => {
       g.position.y = -0.02 + Math.sin(time + phase) * 0.032;
       g.position.x = x + Math.sin(time * 0.12 + phase) * 0.48;
@@ -1518,10 +2159,14 @@ function animate() {
     if (actuatorArm) {
       actuatorArm.rotation.y = Math.sin(time * 1.1) * 0.22;
     }
-    pulses.forEach(({ orb, len, phase, speed }) => {
-      const t = ((time * speed + phase) % 2);
+    pulses.forEach((pkt) => {
+      const { orb, len, speed } = pkt;
+      pkt.boost = Math.max(1, (pkt.boost || 1) - dt * 1.6);
+      pkt.phase += dt * speed * (pkt.boost - 1) * 1.4;
+      const t = ((time * speed + pkt.phase) % 2);
       const frac = t <= 1 ? t : 2 - t;
       orb.position.z = (frac - 0.5) * len;
+      orb.scale.setScalar(1 + (pkt.boost - 1) * 0.35);
     });
     sways.forEach(({ obj, base, amp, phase }) => {
       obj.rotation.y = base + Math.sin(time * 2.1 + phase) * amp;
@@ -1530,13 +2175,14 @@ function animate() {
       b.rotation.y += 0.016;
     });
     twinkling.forEach(({ mat, phase }) => {
-      const base = night ? 1.9 : 0.85;
+      const base = 0.85 + 1.05 * dark;
       mat.emissiveIntensity = base * (0.72 + 0.35 * Math.sin(time * 2.8 + phase));
     });
   }
 
   for (const l of labels) {
-    projected.set(l.p.lx, l.p.ly, l.p.lz).project(camera);
+    const lift = islandState.get(l.p.id)?.group.position.y || 0;
+    projected.set(l.p.lx, l.p.ly + lift, l.p.lz).project(camera);
     const x = (projected.x * 0.5 + 0.5) * innerWidth;
     const y = (-projected.y * 0.5 + 0.5) * innerHeight;
     l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
