@@ -1,0 +1,7 @@
+{
+  "files": ["dist/index.html"],
+  "exclude": ["dist/mobile-qa.html"],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}
