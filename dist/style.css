@@ -82,6 +82,10 @@ body.prism ::selection {
   background: rgba(255, 110, 180, 0.36);
 }
 
+html {
+  background: var(--html-bg, #7ec8e8);
+}
+
 body {
   margin: 0;
   overflow: hidden;
@@ -339,108 +343,9 @@ h1 em {
   font-size: 16px;
   line-height: 1.65;
   color: var(--ink-soft);
-  margin: 0 0 24px;
+  margin: 0;
 }
 
-.intro-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 44px;
-  border-radius: 10px;
-  padding: 0 20px;
-  background: #0c3544;
-  color: #f4fcfe;
-  box-shadow: 0 10px 24px rgba(10, 18, 24, 0.22);
-  font-size: 14px;
-  font-weight: 600;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, box-shadow 0.2s;
-}
-
-.primary svg {
-  width: 17px;
-  height: 17px;
-  color: var(--neon-bright);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.primary:hover {
-  background: #104558;
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px rgba(10, 18, 24, 0.28);
-}
-
-.primary:hover svg {
-  transform: translateX(3px);
-}
-
-body.night .primary {
-  background: #2ef0d8;
-  color: #07222c;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-}
-
-body.night .primary svg {
-  color: #07222c;
-}
-
-body.night .primary:hover {
-  background: #5bf6e2;
-}
-
-body.prism .primary {
-  background: #ffd36e;
-  color: #1c0b2e;
-  box-shadow: 0 12px 28px rgba(14, 4, 28, 0.48);
-}
-
-body.prism .primary svg {
-  color: #1c0b2e;
-}
-
-body.prism .primary:hover {
-  background: #ffe194;
-}
-
-.ghost-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  border-radius: 10px;
-  padding: 0 15px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-soft);
-  font-size: 14px;
-  font-weight: 600;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background-color 0.2s;
-}
-
-.ghost-btn svg {
-  width: 16px;
-  height: 16px;
-  color: var(--neon);
-}
-
-.ghost-btn:hover {
-  transform: translateY(-1px);
-  background: var(--surface-strong);
-  border-color: var(--neon);
-}
-
-.primary:active,
-.ghost-btn:active,
 .contact-link:active,
 .term-pill:active,
 .action-btn:active,
@@ -647,22 +552,22 @@ body.night #daynight .icon-sun {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
-  border-radius: 18px;
-  padding: 8px 10px;
+  border-radius: 14px;
+  padding: 4px 6px;
   z-index: 4;
   transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock button {
   background: transparent;
-  min-width: 96px;
-  height: 64px;
+  min-width: 72px;
+  height: 48px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  border-radius: 12px;
+  gap: 3px;
+  border-radius: 10px;
   position: relative;
   transition: background-color 0.2s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -710,8 +615,8 @@ body.night #daynight .icon-sun {
 }
 
 .dock-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 
 .dock button[data-place="about"] .dock-icon { color: #0f9ba8; }
@@ -735,7 +640,7 @@ body.night .dock button[data-place="hobbies"] .dock-icon,
 body.prism .dock button[data-place="hobbies"] .dock-icon { color: #f6bd59; }
 
 .dock b {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--ink);
@@ -1924,7 +1829,7 @@ body.motion-paused *::after {
     bottom: 132px;
   }
   .dock button {
-    min-width: 82px;
+    min-width: 64px;
   }
 }
 
@@ -1996,9 +1901,6 @@ body.motion-paused *::after {
     line-height: 1.55;
     margin-bottom: 14px;
   }
-  .ghost-btn kbd {
-    display: none;
-  }
   .controls {
     top: auto;
     right: 8px;
@@ -2033,8 +1935,8 @@ body.motion-paused *::after {
   .dock button {
     min-width: 44px;
     flex: 1;
-    height: 58px;
-    gap: 4px;
+    height: 46px;
+    gap: 2px;
     padding: 0 1px;
   }
   .dock-icon svg {
@@ -2169,9 +2071,6 @@ body.motion-paused *::after {
 }
 
 @media (max-width: 359px) {
-  .intro-actions svg {
-    display: none;
-  }
   .intro p {
     margin-bottom: 10px;
   }

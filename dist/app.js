@@ -419,8 +419,10 @@ function setMood(nextMood, { announce = true } = {}) {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', mood === 'prism' ? '#241138' : mood === 'night' ? '#0c2230' : '#1ec8d4');
+    metaTheme.setAttribute('content', mood === 'prism' ? C.skyPrism : mood === 'night' ? C.skyNight : C.sky);
   }
+  // Browser chrome and safe-area edges match the page sky.
+  document.documentElement.style.setProperty('--html-bg', metaTheme?.content || C.sky);
 
   const dayBtn = $('#daynight');
   if (dayBtn) {
@@ -665,8 +667,6 @@ $('#next-place').onclick = () => {
   const next = places[(places.findIndex((p) => p.id === active) + 1) % places.length];
   openPlace(next.id);
 };
-$('#start').onclick = () => openPlace('about');
-$('#pulse-btn').onclick = () => triggerPulse();
 $('#open-cmd').onclick = () => {
   const bar = $('#cmd-bar');
   if (bar.hidden) openTerminal();
@@ -2004,6 +2004,7 @@ function resetCamera() {
   goalZoom = 1;
 }
 const projected = new THREE.Vector3();
+const WORLD_RADIUS = 11;
 const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight), skyPrism = new THREE.Color(C.skyPrism);
 const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8'), sunPrism = new THREE.Color('#ff9ee8');
 const shoalDay = new THREE.Color(C.shoal), shoalNight = new THREE.Color(C.shoalNight);
@@ -2071,6 +2072,12 @@ function animate() {
   if (Math.abs(camera.zoom - goalZoom) > 0.001) {
     camera.zoom = THREE.MathUtils.lerp(camera.zoom, goalZoom, reduced ? 1 : 0.09);
     camera.updateProjectionMatrix();
+  }
+  // World boundary: keep the pan target over the archipelago.
+  const t = controls.target, r = Math.hypot(t.x, t.z);
+  if (r > WORLD_RADIUS) {
+    const k = WORLD_RADIUS / r, dx = t.x * k - t.x, dz = t.z * k - t.z;
+    t.x += dx; t.z += dz; camera.position.x += dx; camera.position.z += dz;
   }
   controls.update();
 
