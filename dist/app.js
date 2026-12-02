@@ -296,7 +296,7 @@ const outerIslets = [[-12.2, -7.2, 1.05], [-8.6, -12, 0.72], [11.6, -9.2, 0.95],
 let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, controls, goal = null, goalZoom = 1;
 let mood = 'day';
 const moodBlend = { night: 0, prism: 0 };
-let paused = false, toastTimer = null, completedNotified = false;
+let paused = true, toastTimer = null, completedNotified = false;
 const labels = [], roofs = [], cutaways = [], boats = [], ripples = [], neonMats = [], shoalMats = [];
 const spinners = [], pulses = [], sways = [], twinkling = [], beaconBeams = [];
 const visited = new Set();
@@ -431,11 +431,6 @@ function setMood(nextMood, { announce = true } = {}) {
     dayBtn.title = label;
   }
 
-  const prismBtn = $('#sigil-prism');
-  if (prismBtn) {
-    prismBtn.setAttribute('aria-pressed', String(mood === 'prism'));
-  }
-
   if (renderer?.isSoftware && water) {
     const col = mood === 'prism' ? C.waterPrism : mood === 'night' ? C.waterNight : C.water;
     water.material = material(col, { roughness: 0.35, metalness: 0.12 });
@@ -449,7 +444,6 @@ function setMood(nextMood, { announce = true } = {}) {
     const labelsMap = {
       day: 'Day',
       night: 'Night',
-      prism: 'Prism',
     };
     showToast(labelsMap[mood]);
   }
@@ -499,8 +493,8 @@ function openTerminal() {
   const bar = $('#cmd-bar');
   if (!bar) return;
   if (!$('#cmd-log').childElementCount) {
-    appendLog('Andrew Robida, memory palace', 'out');
-    appendLog('Type "help" for commands, or "goto career" to visit an island.', 'out');
+    executeCommand('cat contact.txt');
+    appendLog('Type "help" for more commands.', 'out');
   }
   bar.hidden = false;
   $('#cmd-input')?.focus();
@@ -534,13 +528,20 @@ function executeCommand(raw, { silentOpen = false } = {}) {
   switch (cmd) {
     case 'help':
     case '?':
-      appendLog('Commands: ls · goto <place> · whoami · stack · repos · resume');
-      appendLog('World:    day · night · prism · pulse · sound on|off · pause · play · reset · clear');
+      appendLog('Commands: cat contact.txt · ls · goto <place> · whoami · stack · repos · resume');
+      appendLog('World:    day · night · pulse · sound on|off · pause · play · reset · clear');
       break;
     case 'ls':
     case 'places':
     case 'islands':
       appendLog(places.map((p) => `${p.id.padEnd(9)} ${p.title}`).join('\n'));
+      break;
+    case 'cat':
+      if (!/^contact(\.txt)?$/.test(arg)) { ok = false; appendLog(`cat: ${arg || '?'}: No such file. Try "cat contact.txt".`, 'warn'); break; }
+      appendLog('Andrew Robida, solo developer in Israel');
+      appendLog('email   afrobida@gmail.com');
+      appendLog('github  github.com/arobida');
+      appendLog('handle  @theafr');
       break;
     case 'whoami':
       appendLog('Andrew Robida (@theafr). Solo developer, Marine veteran, dad. Based in Israel.');
@@ -580,13 +581,6 @@ function executeCommand(raw, { silentOpen = false } = {}) {
     case 'night':
       setMood('night');
       appendLog('Night mode on.');
-      break;
-    case 'prism':
-    case 'glitch':
-    case 'vibe':
-    case 'psycho':
-      setMood(mood === 'prism' && cmd === 'prism' ? 'day' : 'prism');
-      appendLog(mood === 'prism' ? 'Prism mode on.' : 'Day mode on.');
       break;
     case 'pulse':
     case 'jump':
@@ -696,22 +690,11 @@ document.querySelectorAll('[data-cmd]').forEach((btn) => {
   btn.onclick = () => executeCommand(btn.dataset.cmd);
 });
 
-$('#sigil-sound').onclick = () => {
-  const on = sound.toggle();
-  $('#sigil-sound').setAttribute('aria-pressed', String(on));
-  showToast(on ? 'Sound on' : 'Sound off');
-};
-$('#sigil-motion').onclick = () => {
-  setMotionPaused(!paused);
-  showToast(paused ? 'Motion paused' : 'Motion resumed');
-};
-$('#sigil-prism').onclick = () => {
-  setMood(mood === 'prism' ? 'day' : 'prism');
-};
-$('#compass-btn').onclick = () => {
-  resetCamera();
-  sound.playHover();
-  showToast('Facing north');
+$('#start-world').onclick = (e) => {
+  e.currentTarget.remove();
+  document.body.classList.add('world-on');
+  setMotionPaused(false);
+  sound.setEnabled(true);
 };
 
 document.addEventListener('keydown', (e) => {
@@ -1976,11 +1959,6 @@ function setup() {
       sound.playRipple();
     }
   });
-
-  $('#zoom-in').onclick = () => { goalZoom = Math.min(3.8, camera.zoom * 1.25); };
-  $('#zoom-out').onclick = () => { goalZoom = Math.max(0.65, camera.zoom / 1.25); };
-  $('#reset').onclick = () => { closePlace(); resetCamera(); };
-  $('#daynight').onclick = () => setMood(mood === 'night' ? 'day' : 'night');
 
   animate();
 }
