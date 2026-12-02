@@ -181,7 +181,6 @@ const places = [
         <div class="terminal-actions">
           <button type="button" data-inline-cmd="open">open terminal</button>
           <button type="button" data-inline-cmd="pulse">pulse</button>
-          <button type="button" data-inline-cmd="prism">prism</button>
         </div>
       </div>
       <div class="stack-list">
@@ -276,7 +275,7 @@ const places = [
 ];
 
 const C = {
-  water: '#1ec8d4', waterNight: '#093444', waterPrism: '#351854', skyPrism: '#241138',
+  water: '#1ec8d4', waterNight: '#093444',
   shoal: '#5ee8e8', shoalNight: '#125a6c',
   sky: '#7ec8e8', skyNight: '#0d2430',
   pcb: '#0c4b39', pcbDark: '#073125', pcbEdge: '#156a52',
@@ -294,8 +293,9 @@ const islandRadii = { about: 2.45, projects: 2.58, career: 2.52, tools: 2.52, fa
 const outerIslets = [[-12.2, -7.2, 1.05], [-8.6, -12, 0.72], [11.6, -9.2, 0.95], [13.5, 5.4, 0.68], [-8.5, 10.4, 0.82], [9.2, 11, 0.58]];
 
 let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, controls, goal = null, goalZoom = 1;
-let mood = 'day';
-const moodBlend = { night: 0, prism: 0 };
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+let mood = darkQuery.matches ? 'night' : 'day';
+const moodBlend = { night: 0 };
 let paused = true, toastTimer = null, completedNotified = false;
 const labels = [], roofs = [], cutaways = [], boats = [], ripples = [], neonMats = [], shoalMats = [];
 const spinners = [], pulses = [], sways = [], twinkling = [], beaconBeams = [];
@@ -411,15 +411,14 @@ function markVisited(id) {
     showToast('You have visited all six islands.', 4000);
   }
 }
-// Mood system: day | night | prism
+// Mood system: day | night
 function setMood(nextMood, { announce = true } = {}) {
   mood = nextMood;
   document.body.classList.toggle('night', mood === 'night');
-  document.body.classList.toggle('prism', mood === 'prism');
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', mood === 'prism' ? C.skyPrism : mood === 'night' ? C.skyNight : C.sky);
+    metaTheme.setAttribute('content', mood === 'night' ? C.skyNight : C.sky);
   }
   // Browser chrome and safe-area edges match the page sky.
   document.documentElement.style.setProperty('--html-bg', metaTheme?.content || C.sky);
@@ -432,7 +431,7 @@ function setMood(nextMood, { announce = true } = {}) {
   }
 
   if (renderer?.isSoftware && water) {
-    const col = mood === 'prism' ? C.waterPrism : mood === 'night' ? C.waterNight : C.water;
+    const col = mood === 'night' ? C.waterNight : C.water;
     water.material = material(col, { roughness: 0.35, metalness: 0.12 });
     renderer.last = '';
   }
@@ -1109,7 +1108,7 @@ function buoy(x, z) {
   top.castShadow = false;
   twinkling.push({ mat: top.material, phase: rnd() * 6 });
 }
-// Custom GLSL Liquid Ocean Shader (poster-banded tropical currents + island foam rings + interactive ripples + Prism marbling)
+// Custom GLSL Liquid Ocean Shader (poster-banded tropical currents + island foam rings + interactive ripples)
 function createOceanMaterial() {
   const islandVecs = [
     ...places.map((p) => new THREE.Vector3(p.x, p.z, islandRadii[p.id] * 1.12)),
@@ -1119,7 +1118,6 @@ function createOceanMaterial() {
   waterUniforms = {
     uTime: { value: 0 },
     uNight: { value: 0 },
-    uPrism: { value: 0 },
     uFogColor: { value: new THREE.Color(C.sky) },
     uIslands: { value: islandVecs },
     uRipples: {
@@ -1145,7 +1143,6 @@ function createOceanMaterial() {
     fragmentShader: `
       uniform float uTime;
       uniform float uNight;
-      uniform float uPrism;
       uniform vec3 uFogColor;
       uniform vec3 uIslands[12];
       uniform vec4 uRipples[4];
@@ -1158,22 +1155,6 @@ function createOceanMaterial() {
         float w2 = cos(q.y * 1.5 - t * 0.42 + sin(q.x * 1.2 + q.y * 0.6 + t * 0.25));
         float w3 = sin((q.x - q.y) * 1.9 + t * 0.48 + w1 * 1.35);
         return (w1 + w2 + w3) * 0.3333;
-      }
-
-      vec3 prismPalette(float phase) {
-        vec3 c0 = vec3(0.96, 0.43, 0.28); // sunset coral
-        vec3 c1 = vec3(0.97, 0.76, 0.24); // warm gold
-        vec3 c2 = vec3(0.90, 0.28, 0.58); // electric magenta
-        vec3 c3 = vec3(0.14, 0.82, 0.80); // cyber aqua
-        vec3 c4 = vec3(0.32, 0.16, 0.54); // cosmic violet
-        float s = fract(phase) * 5.0;
-        float idx = floor(s);
-        float f = smoothstep(0.12, 0.88, fract(s));
-        if (idx < 0.5) return mix(c0, c1, f);
-        if (idx < 1.5) return mix(c1, c2, f);
-        if (idx < 2.5) return mix(c2, c3, f);
-        if (idx < 3.5) return mix(c3, c4, f);
-        return mix(c4, c0, f);
       }
 
       void main() {
@@ -1200,17 +1181,7 @@ function createOceanMaterial() {
         float bioThread = smoothstep(0.76, 0.9, abs(sin(f * 6.283 + t * 0.4)));
         colNight += nightGlow * bioThread * 0.16;
 
-        // Prism ("From Glitch to Glory") poster-marbled liquid
-        float radial = length(p) * 0.045;
-        float prismPhase = radial - t * 0.09 + f * 0.72;
-        vec3 colPrism = prismPalette(prismPhase);
-        // Fine ink contour line along poster band seams in prism mode
-        float seam = abs(fract(prismPhase * 5.0) - 0.5);
-        float inkLine = 1.0 - smoothstep(0.43, 0.485, seam);
-        colPrism = mix(vec3(0.08, 0.05, 0.12), colPrism, mix(1.0, inkLine, 0.55));
-
         vec3 col = mix(colDay, colNight, uNight);
-        col = mix(col, colPrism, uPrism);
 
         // Concentric animated foam rings around every island & islet
         float minDist = 99.0;
@@ -1223,14 +1194,12 @@ function createOceanMaterial() {
         if (minDist < 2.2) {
           float shoreGlow = smoothstep(1.8, 0.0, minDist);
           vec3 shallowCol = mix(vec3(0.48, 0.93, 0.90), vec3(0.15, 0.65, 0.68), uNight);
-          shallowCol = mix(shallowCol, vec3(0.98, 0.84, 0.42), uPrism * 0.7);
           col = mix(col, shallowCol, shoreGlow * 0.45);
 
           float ringWave = sin(minDist * 5.2 - t * 2.2 + f * 1.4);
           float foam = smoothstep(0.72, 0.92, ringWave) * smoothstep(1.55, 0.05, minDist);
           float innerFoam = smoothstep(0.28, 0.02, minDist);
           vec3 foamCol = mix(vec3(0.94, 0.99, 0.98), vec3(0.32, 0.92, 0.86), uNight * 0.7);
-          foamCol = mix(foamCol, vec3(1.0, 0.94, 0.75), uPrism);
           col = mix(col, foamCol, clamp(foam * 0.58 + innerFoam * 0.72, 0.0, 0.85));
         }
 
@@ -1243,7 +1212,6 @@ function createOceanMaterial() {
             float dist = abs(length(p - rip.xy) - rad);
             float ring = smoothstep(0.42, 0.04, dist) * (1.0 - age / 3.6) * rip.w;
             vec3 ripCol = mix(vec3(0.96, 1.0, 0.98), vec3(0.18, 0.94, 0.85), uNight);
-            ripCol = mix(ripCol, vec3(0.98, 0.92, 0.42), uPrism);
             col = mix(col, ripCol, clamp(ring * 0.78, 0.0, 0.9));
           }
         }
@@ -1439,7 +1407,7 @@ function makeCity() {
 
   // llmate — token-pipeline pavilion with glowing lime crystal core
   building(gh, -1.38, -1.12, 0.74, 0.72, 1.02, '#192a38', C.charcoal, { winA: C.neonLime, winB: C.neon, goldTrim: false });
-  cyl(gh, -1.38, 1.58, -1.12, 0.22, 0.08, 0.34, neon(C.neonLime, 0.7, 1.6), 6); // token funnel prism
+  cyl(gh, -1.38, 1.58, -1.12, 0.22, 0.08, 0.34, neon(C.neonLime, 0.7, 1.6), 6); // token funnel crystal
   sign(gh, 'llmate', -1.38, 0.98, -0.72, 0.74, '#0c1c18', C.neonLime);
 
   // NOMAD shipping-crate outpost with mini yellow crane boom
@@ -1588,7 +1556,7 @@ function makeCity() {
   bigLabel(term, 'TERMINAL', 0, 3.72, 0.14, 2.35, C.neonLime, '#071612');
 
   // Distinct Stack Pavilions
-  // Apple / SwiftUI pavilion — sleek silver cube with glowing coral Swift prism wing
+  // Apple / SwiftUI pavilion — sleek silver cube with glowing coral Swift crystal wing
   building(term, 1.32, 0.56, 0.66, 0.62, 1.0, '#dce4ee', '#adb9c9', { winA: C.neonOrange, winB: C.neon, goldTrim: false });
   const swiftWing = cone(term, 1.32, 1.62, 0.56, 0.26, 0.38, neon(C.neonOrange, 0.7, 1.65), 4);
   swiftWing.rotation.z = -0.35;
@@ -1983,8 +1951,8 @@ function resetCamera() {
 }
 const projected = new THREE.Vector3();
 const WORLD_RADIUS = 11;
-const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight), skyPrism = new THREE.Color(C.skyPrism);
-const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8'), sunPrism = new THREE.Color('#ff9ee8');
+const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight);
+const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8');
 const shoalDay = new THREE.Color(C.shoal), shoalNight = new THREE.Color(C.shoalNight);
 const tmpColor = new THREE.Color();
 let lastFrame = performance.now(), crtBlinkAt = 0;
@@ -1998,18 +1966,17 @@ function animate() {
 
   const k = reduced ? 1 : Math.min(1, dt * 3.2);
   moodBlend.night += ((mood === 'night' ? 1 : 0) - moodBlend.night) * k;
-  moodBlend.prism += ((mood === 'prism' ? 1 : 0) - moodBlend.prism) * k;
-  const nb = moodBlend.night, pb = moodBlend.prism, dark = Math.min(1, nb + pb);
+  const nb = moodBlend.night, dark = nb;
 
-  tmpColor.copy(skyDay).lerp(skyNight, nb).lerp(skyPrism, pb);
+  tmpColor.copy(skyDay).lerp(skyNight, nb);
   scene.background.copy(tmpColor);
   scene.fog.color.copy(tmpColor);
   hemi.intensity = 2.45 - 1.53 * dark;
   sun.intensity = 3.45 - 2.27 * dark;
-  sun.color.copy(sunDay).lerp(sunNight, nb).lerp(sunPrism, pb);
+  sun.color.copy(sunDay).lerp(sunNight, nb);
   neonMats.forEach(m => {
     const d = m.userData?.dayIntensity ?? 0.6, n = m.userData?.nightIntensity ?? 1.65;
-    m.emissiveIntensity = d + (n - d) * dark + pb * 0.35;
+    m.emissiveIntensity = d + (n - d) * dark;
   });
   shoalMats.forEach(m => {
     m.color.copy(shoalDay).lerp(shoalNight, dark);
@@ -2018,7 +1985,6 @@ function animate() {
   if (waterUniforms) {
     waterUniforms.uTime.value = time;
     waterUniforms.uNight.value = nb;
-    waterUniforms.uPrism.value = pb;
     waterUniforms.uFogColor.value.copy(tmpColor);
   }
 
@@ -2128,6 +2094,8 @@ try {
 } finally {
   $('#loading').style.opacity = '0';
   setTimeout(() => $('#loading').remove(), 550);
+  setMood(mood, { announce: false });
+  darkQuery.addEventListener('change', (e) => setMood(e.matches ? 'night' : 'day', { announce: false }));
   const initial = location.hash.slice(1);
   if (places.some(p => p.id === initial)) openPlace(initial);
 }
