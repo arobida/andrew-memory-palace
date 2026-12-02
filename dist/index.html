@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-           ✳  ANDREW ROBIDA · MEMORY PALACE  ✳
+           ANDREW ROBIDA · MEMORY PALACE
         .---------------------------------------.
         |  PCB ROADS · NEON TIDES · SIX ISLANDS |
         '---------------------------------------'
@@ -15,6 +15,9 @@
   <meta name="theme-color" content="#1ec8d4">
   <meta name="description" content="Step inside Andrew Robida’s mind. An interactive cyber-tropical island city of software, stories, and the things that matter.">
   <title>Andrew Robida · Inside my mind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,45 +27,66 @@
 
   <header>
     <a class="brand" href="#" aria-label="Return to whole map">
-      <span class="brand-mark">ar<span>✳</span></span>
-      <span>ANDREW ROBIDA<small>SOLO DEVELOPER · CURIOUS HUMAN</small></span>
+      <span class="brand-mark" aria-hidden="true">ar<svg class="brand-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span>
+      <span class="brand-text">ANDREW ROBIDA<small>SOLO DEVELOPER · CURIOUS HUMAN</small></span>
     </a>
     <div class="header-right">
-      <span class="location">BASED IN ISRAEL <span>↗</span></span>
+      <span class="location">
+        BASED IN ISRAEL
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+      </span>
       <button type="button" id="open-cmd" class="term-pill" aria-label="Open interactive terminal (shortcut /)" title="Open terminal (/)">
-        <span class="term-dot" aria-hidden="true"></span><code>›_</code>
+        <span class="term-dot" aria-hidden="true"></span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 4 3.5-4 3.5M10.5 13.5h5"/></svg>
+        <span class="term-key">/</span>
       </button>
-      <a class="contact-link" href="mailto:afrobida@gmail.com">Let’s talk <span>✳</span></a>
+      <a class="contact-link" href="mailto:afrobida@gmail.com">
+        <span>Let’s talk</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v14M3 10h14M5 5l10 10M15 5 5 15"/></svg>
+      </a>
     </div>
   </header>
 
   <main>
     <section class="intro" id="intro">
-      <div class="eyebrow"><span class="tiny-star">✳</span> ISLANDS OF CODE &amp; CURIOSITY</div>
       <h1>Welcome to<br>my <em>state of mind.</em></h1>
-      <p>Part builder. Part explorer. Always Dad.<br>A small living city of the things that make me, me.</p>
+      <p>Part builder. Part explorer. Always Dad.<br>A cyber-tropical city of the things that make me, me.</p>
       <div class="intro-actions">
-        <button type="button" id="start" class="primary">Explore my mind <span>✳</span></button>
-        <button type="button" id="pulse-btn" class="ghost-btn" title="Send a circuit pulse (Space)">Pulse bridges <kbd>Space</kbd></button>
+        <button id="start" class="primary" type="button">
+          <span>Explore my mind</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+        </button>
+        <button id="pulse-btn" class="ghost-btn" type="button" title="Send a circuit pulse (Space)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10h3l2-5 3.5 10 2-5h4.5"/></svg>
+          <span>Pulse bridges</span>
+          <kbd>Space</kbd>
+        </button>
       </div>
-      <div class="intro-note"><span class="line"></span> Every island has a story. Tap one, or press <kbd>/</kbd> to cast a command.</div>
+      <div class="intro-note">
+        <span class="line" aria-hidden="true"></span>
+        <span>Six islands. Tap one, or press <kbd>/</kbd> to cast a command.</span>
+      </div>
     </section>
 
     <div class="map-stamp">
-      <span class="stamp-head">CYBER-TROPICAL MEMORY PALACE</span>
-      <small>PCB roads. Neon tides. Six corners of mind.</small>
-      <span class="discovery-pill" id="discovery-count" aria-live="polite"><i>✳</i> 0 / 6 explored</span>
+      <span class="stamp-coords">32.08°N · 34.78°E</span>
+      <span class="stamp-title">CYBER-TROPICAL MEMORY PALACE</span>
+      <small>PCB roads · Neon tides · Six corners of mind</small>
+      <span class="discovery-pill" id="discovery-count" aria-live="polite">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2 4.2 11.8"/></svg>
+        <span>0 / 6 explored</span>
+      </span>
     </div>
 
     <div class="sigils" role="group" aria-label="Atmosphere controls">
-      <button type="button" id="sigil-sound" class="sigil" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle sound">
+      <button type="button" id="sigil-sound" class="sigil" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle ambient sound">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
           <path class="sigil-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
           <path class="sigil-off" d="m16 9 5 6m0-6-5 6"/>
         </svg>
       </button>
-      <button type="button" id="sigil-motion" class="sigil" aria-label="Pause ambient motion" title="Pause motion">
+      <button type="button" id="sigil-motion" class="sigil" aria-label="Pause ambient motion" title="Pause ambient motion">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <g class="sigil-on"><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></g>
           <polygon class="sigil-off" points="8,6 19,12 8,18"/>
@@ -79,44 +103,88 @@
     <button type="button" class="compass" id="compass-btn" aria-label="Align compass north" title="Reset north alignment">
       <span>N</span>
       <svg viewBox="0 0 60 60" aria-hidden="true">
-        <path d="M30 5 38 30 30 55 22 30Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M30 5V30H38Z" fill="currentColor"/>
-        <path d="M5 30H55M30 5V55" stroke="currentColor" opacity=".3"/>
+        <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="1" opacity=".24"/>
+        <path d="M30 6 37 30 30 54 23 30Z" fill="none" stroke="currentColor" stroke-width="1.45"/>
+        <path d="M30 6V30H37Z" fill="currentColor"/>
+        <path d="M6 30H54M30 6V54" stroke="currentColor" stroke-width="1" opacity=".28"/>
       </svg>
     </button>
 
     <div class="controls" aria-label="Map controls">
-      <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-      <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-      <span></span>
-      <button type="button" id="reset" aria-label="Reset map view" title="Reset view">⌂</button>
-      <button type="button" id="daynight" aria-label="Switch to night" title="Day / Night">☾</button>
+      <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11"/></svg>
+      </button>
+      <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M4.5 10h11"/></svg>
+      </button>
+      <span class="control-divider" aria-hidden="true"></span>
+      <button id="reset" type="button" aria-label="Reset map view" title="Reset map view">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8.5v7h9v-7"/></svg>
+      </button>
+      <button id="daynight" type="button" aria-label="Switch to night mode" title="Switch to night mode">
+        <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.8 11.9A6.5 6.5 0 0 1 8.1 4.2a6.5 6.5 0 1 0 7.7 7.7Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>
+      </button>
     </div>
 
     <div class="gesture-hint" id="hint">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M9 12V5a2 2 0 0 1 4 0v6l2-1 5 3-1 7H9l-5-7a2 2 0 0 1 3-2l2 2"/>
-      </svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V5a2 2 0 0 1 4 0v6l2-1 5 3-1 7H9l-5-7a2 2 0 0 1 3-2l2 2"/></svg>
       <span class="hint-desktop">Drag to wander · Scroll to zoom · Space to pulse · / terminal</span>
-      <span class="hint-mobile">Drag to wander · Pinch to zoom · Tap an island</span>
+      <span class="hint-mobile">Drag · Pinch · Tap</span>
     </div>
 
-    <nav class="dock" aria-label="Explore the city">
-      <button type="button" data-place="about"><span>✳</span><b>@theafr</b></button>
-      <button type="button" data-place="projects"><span>⌘</span><b>GitHub</b></button>
-      <button type="button" data-place="career"><span>▥</span><b>Career</b></button>
-      <button type="button" data-place="tools"><span>›_</span><b>Terminal</b></button>
-      <button type="button" data-place="family"><span>♡</span><b>Dad</b></button>
-      <button type="button" data-place="hobbies"><span>☀</span><b>Stay sharp</b></button>
+    <nav class="dock" aria-label="Explore the six islands">
+      <button type="button" data-place="about">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <b>@theafr</b>
+      </button>
+      <button type="button" data-place="projects">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="10" r="2.2"/><path d="M7 8.2v7.6M17 12.2c0 3.2-2.5 5.8-7.8 5.8"/></svg>
+        </span>
+        <b>GitHub</b>
+      </button>
+      <button type="button" data-place="career">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 12l5.2 4.4"/></svg>
+        </span>
+        <b>Career</b>
+      </button>
+      <button type="button" data-place="tools">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"/></svg>
+        </span>
+        <b>Terminal</b>
+      </button>
+      <button type="button" data-place="family">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M12 16.3s-2.6-1.6-2.6-3.3a1.5 1.5 0 0 1 2.6-1 1.5 1.5 0 0 1 2.6 1c0 1.7-2.6 3.3-2.6 3.3Z"/></svg>
+        </span>
+        <b>Dad</b>
+      </button>
+      <button type="button" data-place="hobbies">
+        <span class="dock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+        </span>
+        <b>Stay sharp</b>
+      </button>
     </nav>
 
-    <div class="footer-left">AN ONGOING WORK IN PROGRESS <span>✳</span></div>
+    <div class="footer-left">
+      AN ONGOING WORK IN PROGRESS
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2 4.2 11.8"/></svg>
+    </div>
     <div class="footer-right">MADE WITH INTENTION, BY ANDREW</div>
   </main>
 
   <section id="cmd-bar" class="cmd-bar" aria-label="Interactive mind terminal" hidden>
     <div class="cmd-head">
-      <span class="cmd-title"><i>›_</i> ANDREW.OS · LIVE PROMPT</span>
+      <span class="cmd-title">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 4 3.5-4 3.5M10.5 13.5h5"/></svg>
+        <span>ANDREW.OS · LIVE PROMPT</span>
+      </span>
       <div class="cmd-chips" aria-label="Quick commands">
         <button type="button" data-cmd="help">help</button>
         <button type="button" data-cmd="ls">ls</button>
@@ -124,30 +192,48 @@
         <button type="button" data-cmd="prism">prism</button>
         <button type="button" data-cmd="whoami">whoami</button>
       </div>
-      <button type="button" id="cmd-close" class="cmd-close" aria-label="Close terminal">×</button>
+      <button type="button" id="cmd-close" class="cmd-close" aria-label="Close terminal">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+      </button>
     </div>
     <div id="cmd-log" class="cmd-log" role="log" aria-live="polite"></div>
     <form id="cmd-form" class="cmd-form" autocomplete="off">
       <label for="cmd-input" class="cmd-prompt">theafr@palace:~$</label>
       <input id="cmd-input" type="text" spellcheck="false" placeholder="Type a command (help, goto github, prism, pulse)…" aria-label="Terminal command">
-      <button type="submit" class="cmd-run">Run ↵</button>
+      <button type="submit" class="cmd-run">
+        <span>Run</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v4.5a1.5 1.5 0 0 1-1.5 1.5H4m0 0 2.5-2.5M4 10l2.5 2.5"/></svg>
+      </button>
     </form>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <div id="shade" hidden></div>
+
   <aside id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
-    <button type="button" id="close" aria-label="Close story">×</button>
+    <div class="detail-topbar">
+      <div class="detail-badge" id="detail-badge"></div>
+      <button id="close" type="button" aria-label="Close corner story">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+      </button>
+    </div>
     <div id="detail-content"></div>
     <div class="detail-bottom">
-      <button type="button" id="back-map">⌂ &nbsp; Back to the city</button>
-      <button type="button" id="next-place">Next corner <span>✳</span></button>
+      <button id="back-map" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8.5v7h9v-7"/></svg>
+        <span>Back to city</span>
+      </button>
+      <div class="detail-dots" id="detail-dots" role="navigation" aria-label="Jump to another island"></div>
+      <button id="next-place" type="button">
+        <span id="next-place-label">Next corner</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h11M11 5.5 15.5 10 11 14.5"/></svg>
+      </button>
     </div>
   </aside>
 
   <div id="loading">
-    <span class="load-star">✳</span>
+    <svg class="load-star" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M24 5v38M5 24h38M10.5 10.5l27 27M37.5 10.5l-27 27"/></svg>
     <p>A little world is taking shape…</p>
   </div>
 
