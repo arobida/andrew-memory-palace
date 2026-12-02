@@ -4,7 +4,7 @@ import { OrbitControls } from './assets/OrbitControls.js';
 import { SoundEngine } from './sound.js';
 
 const $ = (s) => document.querySelector(s);
-const mobile = () => innerWidth < 600;
+const mobile = () => innerWidth <= 820;
 const sound = new SoundEngine();
 
 const ICONS = {
@@ -27,61 +27,30 @@ const ICONS = {
   film: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="11" rx="2"/><path d="M7 4.5v11M13 4.5v11M3 8h4M13 8h4M3 12h4M13 12h4"/></svg>`
 };
 
-function makeContribSvg() {
-  const palette = ['#132d3b', '#134d55', '#157d84', '#1ec8d4', '#5bf6e2'];
-  const levels = [
-    1,2,3,2,4,1,2,3,4,3,2,4,3,2,3,4,2,3,
-    2,3,1,4,3,2,4,2,3,4,3,2,4,3,4,2,3,4,
-    0,2,4,3,2,3,1,4,2,3,4,3,2,4,3,3,4,2,
-    2,1,3,4,3,2,3,4,3,1,2,4,3,2,4,3,2,4
-  ];
-  let rects = '';
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 18; c++) {
-      const lvl = levels[r * 18 + c];
-      rects += `<rect x="${c * 22}" y="${r * 22}" width="17" height="17" rx="3.5" fill="${palette[lvl]}"/>`;
-    }
-  }
-  return `<svg class="contrib-grid" viewBox="0 0 391 83" role="img" aria-label="Stylized commit activity grid">${rects}</svg>`;
-}
-
 const places = [
   {
     id: 'about',
     title: '@theafr',
-    coord: 'CORE · 00',
     x: 0, z: 0,
     lx: 0.7, ly: 3.35, lz: 0.6,
     color: '#0f9ba8',
-    heading: 'A builder, at heart.',
-    lead: 'Good ideas deserve to exist in the real world.',
+    heading: 'Solo developer in Israel',
+    lead: 'I build web apps, cloud services and native Apple software.',
     body: `
       <div class="profile-header">
-        <img class="portrait" src="assets/andrew.jpg" width="84" height="84" alt="Stylized 3D portrait of Andrew Robida">
+        <img class="portrait" src="assets/andrew-264.jpg" width="264" height="264" alt="Stylized 3D portrait of Andrew Robida">
         <div class="profile-meta">
           <div class="profile-name">Andrew Robida</div>
-          <div class="profile-sub">Solo developer · Based in Israel</div>
-          <div class="role-strip">
-            <span class="role-chip">Builder</span>
-            <span class="role-chip">Marine Veteran</span>
-            <span class="role-chip">Dad</span>
-          </div>
+          <div class="profile-sub">@theafr</div>
         </div>
       </div>
-      <p>I’m Andrew — a solo developer, Marine veteran, and Dad. I turn tangled problems into tools people can actually use.</p>
-      <p>My work moves between the web, the cloud, and Apple’s platforms. I like small, thoughtful systems, fast interfaces, and software that earns its place in your day.</p>
-      <p>From the first sketch to the last deployment, I’m comfortable wearing a few different hats. Curiosity connects them all.</p>
-      <div class="tag-row">
-        <span class="tag">Product engineering</span>
-        <span class="tag">Design</span>
-        <span class="tag">Automation</span>
-      </div>
+      <p>I’m Andrew, a solo developer, Marine veteran and dad. I turn tangled problems into tools people can actually use.</p>
+      <p>I like small systems, fast interfaces and software that earns its place in your day. I handle the work from first sketch to deployment.</p>
       <figure class="story-figure ratio-portrait">
-        <img src="assets/story.jpg" width="1086" height="1448" loading="lazy" alt="From Glitch to Glory — Andrew’s illustrated lifestyle story">
-        <figcaption>From Glitch to Glory <span>ILLUSTRATED STORY</span></figcaption>
+        <img src="assets/story-944.jpg" width="944" height="1258" loading="lazy" alt="Illustrated story page titled From Glitch to Glory">
       </figure>
       <div class="action-row">
-        <a class="action-btn solid" href="mailto:afrobida@gmail.com">${ICONS.mail}<span>Say hello by email</span></a>
+        <a class="action-btn solid" href="mailto:afrobida@gmail.com">${ICONS.mail}<span>Email me</span></a>
         <a class="action-btn ghost" href="assets/andrew-robida-resume.pdf" target="_blank" rel="noopener">${ICONS.file}<span>Read my résumé</span></a>
       </div>
     `
@@ -89,56 +58,48 @@ const places = [
   {
     id: 'projects',
     title: 'GitHub',
-    coord: 'FORGE · NW',
     x: -5.6, z: -4.6,
     lx: -5.6, ly: 3.5, lz: -4.75,
     color: '#d96b43',
-    heading: 'Ideas, made useful.',
-    lead: 'Small tools. Real problems. A bias toward shipping.',
+    heading: 'Four command-line tools',
+    lead: 'All open source on GitHub.',
     body: `
-      <div class="contrib-banner">
-        <div class="contrib-top">
-          <span>github.com/<strong>arobida</strong></span>
-          <span>4 FEATURED CLI TOOLS</span>
-        </div>
-        ${makeContribSvg()}
-      </div>
       <div class="repo-list">
         <article class="repo-item">
           <div class="repo-head">
             <h3 class="repo-title"><span class="lang-dot" style="background:#de7446"></span>smcli</h3>
-            <span class="repo-stack">RUST · SQLITE · ON-DEVICE AI</span>
+            <span class="repo-stack">Rust, SQLite, on-device AI</span>
           </div>
           <div class="repo-cmd"><em>$</em>smcli search "cloudflare deploy" --semantic</div>
-          <p>Your terminal remembers commands. This remembers the context: directory, duration, exit code, and session. Keyword search meets private, on-device semantic ranking.</p>
-          <a class="repo-link" href="https://github.com/arobida/smcli" target="_blank" rel="noopener">Explore smcli on GitHub ${ICONS.arrowUpRight}</a>
+          <p>Searches your shell history with the context native history misses: directory, duration, exit code and session. Keyword and semantic ranking both run on your Mac.</p>
+          <a class="repo-link" href="https://github.com/arobida/smcli" target="_blank" rel="noopener">View smcli on GitHub ${ICONS.arrowUpRight}</a>
         </article>
         <article class="repo-item">
           <div class="repo-head">
             <h3 class="repo-title"><span class="lang-dot" style="background:#f06a4b"></span>swift-pass</h3>
-            <span class="repo-stack">SWIFT · APPLE KEYCHAIN</span>
+            <span class="repo-stack">Swift, Apple Keychain</span>
           </div>
           <div class="repo-cmd"><em>$</em>swift-pass list --scope prod</div>
-          <p>A native macOS command-line home for secrets. Organized scopes, an interactive interface, and diagnostics built around Apple’s Keychain.</p>
-          <a class="repo-link" href="https://github.com/arobida/swift-pass" target="_blank" rel="noopener">Explore swift-pass on GitHub ${ICONS.arrowUpRight}</a>
+          <p>Stores and retrieves secrets from the Apple Keychain, sorted into scopes. Includes an interactive interface and a doctor command for diagnostics.</p>
+          <a class="repo-link" href="https://github.com/arobida/swift-pass" target="_blank" rel="noopener">View swift-pass on GitHub ${ICONS.arrowUpRight}</a>
         </article>
         <article class="repo-item">
           <div class="repo-head">
             <h3 class="repo-title"><span class="lang-dot" style="background:#3892d6"></span>dibs</h3>
-            <span class="repo-stack">TYPESCRIPT · CLI + MCP</span>
+            <span class="repo-stack">TypeScript, CLI and MCP</span>
           </div>
           <div class="repo-cmd"><em>$</em>dibs claim task-14 --agent worker</div>
-          <p>A shared task store for coding agents. Claim work, track blockers, and keep multiple agents coordinated through a project-local store.</p>
-          <a class="repo-link" href="https://github.com/arobida/dibs" target="_blank" rel="noopener">Explore dibs on GitHub ${ICONS.arrowUpRight}</a>
+          <p>A shared task store for coding agents. Agents claim work and track blockers through a store that lives in the project.</p>
+          <a class="repo-link" href="https://github.com/arobida/dibs" target="_blank" rel="noopener">View dibs on GitHub ${ICONS.arrowUpRight}</a>
         </article>
         <article class="repo-item">
           <div class="repo-head">
             <h3 class="repo-title"><span class="lang-dot" style="background:#39b879"></span>llmate</h3>
-            <span class="repo-stack">DENO · DEVELOPER TOOLING</span>
+            <span class="repo-stack">Deno, published on JSR</span>
           </div>
           <div class="repo-cmd"><em>$</em>llmate . --copy</div>
-          <p>Preparing code for an LLM shouldn’t become its own project. A CLI for turning code into useful model context, published on JSR.</p>
-          <a class="repo-link" href="https://github.com/arobida" target="_blank" rel="noopener">Visit my GitHub ${ICONS.arrowUpRight}</a>
+          <p>Turns a codebase into context you can paste into an LLM.</p>
+          <a class="repo-link" href="https://github.com/arobida/llmate" target="_blank" rel="noopener">View llmate on GitHub ${ICONS.arrowUpRight}</a>
         </article>
       </div>
     `
@@ -146,27 +107,26 @@ const places = [
   {
     id: 'career',
     title: 'Career',
-    coord: 'ARCHIVE · NE',
     x: 4.5, z: -5.1,
     lx: 4.55, ly: 3.65, lz: -5.2,
     color: '#3d6d8c',
-    heading: 'A winding road.<br>A steady purpose.',
-    lead: 'Different environments. The same instinct to make things work better.',
+    heading: 'Marine, recruiter, developer',
+    lead: 'Twelve years in the Marine Corps, then recruiting, then software.',
     body: `
       <div class="timeline">
         <article class="timeline-item">
-          <span class="period">2023–2024 · ADZZ</span>
-          <h3>Connecting the moving parts</h3>
+          <span class="period">2023–2024</span>
+          <h3>Product engineer, ADZZ</h3>
           <p>Built event-driven systems across Cloudflare and AWS, joining subscriber capture, validation, geolocation, and real-time updates.</p>
-          <div class="fact-pill">30+ domains · 200,000+ subscribers</div>
+          <div class="fact-pill">30+ domains, 200,000+ subscribers</div>
         </article>
         <article class="timeline-item">
-          <span class="period">2019–PRESENT · FREELANCE</span>
-          <h3>From friction to flow</h3>
-          <p>Performance, automation, and thoughtful front ends — from repairing thousands of broken URLs to elevating production web speed.</p>
+          <span class="period">2019–present</span>
+          <h3>Freelance web developer</h3>
+          <p>Performance, automation and front-end work. I repaired more than 2,000 broken URLs on one site and raised another’s Lighthouse performance score from 55 to 84.</p>
           <div class="lh-meter" aria-label="Lighthouse performance score improved from 55 to 84">
             <div class="lh-meter-row">
-              <span>LIGHTHOUSE PERFORMANCE</span>
+              <span>Lighthouse performance</span>
               <strong>55 → 84</strong>
             </div>
             <div class="lh-track">
@@ -176,88 +136,81 @@ const places = [
           </div>
         </article>
         <article class="timeline-item">
-          <span class="period">2017–2018 · LENDIT</span>
-          <h3>Building for the person using it</h3>
-          <p>Developed a responsive interface for a peer-to-peer rental platform and worked with the engineering team to connect the front end to its APIs.</p>
+          <span class="period">2017–2018</span>
+          <h3>Front-end developer, Lendit</h3>
+          <p>Built the responsive front end for a peer-to-peer rental platform and worked with senior engineers to connect it to the API.</p>
         </article>
         <article class="timeline-item">
-          <span class="period">2016–2019 · KES RECRUITING</span>
-          <h3>People, systems, and better processes</h3>
-          <p>Recruited technical talent for defense and engineering roles, modernized applicant tracking, and trimmed tooling overhead.</p>
-          <div class="fact-pill">Annual ATS cost brought below $20,000</div>
+          <span class="period">2016–2019</span>
+          <h3>Technical recruiter, KES Recruiting</h3>
+          <p>Recruited for defense and engineering roles and brought in a new applicant tracking system.</p>
+          <div class="fact-pill">Yearly system cost cut from $30,000 to under $20,000</div>
         </article>
         <article class="timeline-item is-marine">
-          <span class="period">2004–2016 · U.S. MARINE CORPS</span>
-          <h3>The foundation</h3>
-          <p>Twelve years in logistics, management, and recruiting, including two combat tours. A foundation in ownership, adaptability, and following through.</p>
-          <div class="fact-pill">12 years · 2 combat tours</div>
+          <span class="period">2004–2016</span>
+          <h3>U.S. Marine Corps</h3>
+          <p>Logistics, management and recruiting, with combat tours in Afghanistan and Iraq.</p>
+          <div class="fact-pill">12 years, 2 combat tours</div>
         </article>
       </div>
       <div class="action-row">
-        <a class="action-btn solid" href="assets/andrew-robida-resume.pdf" target="_blank" rel="noopener">${ICONS.file}<span>Download the full résumé (PDF)</span></a>
+        <a class="action-btn solid" href="assets/andrew-robida-resume.pdf" target="_blank" rel="noopener">${ICONS.file}<span>Download résumé (PDF)</span></a>
       </div>
     `
   },
   {
     id: 'tools',
     title: 'Terminal',
-    coord: 'STACK · SE',
     x: 6.2, z: 2,
     lx: 6.4, ly: 4.7, lz: 1.9,
     color: '#27804f',
-    heading: 'Less friction.<br>More building.',
-    lead: 'The best stack is the one that helps solve the problem.',
+    heading: 'What I build with',
+    lead: 'Mostly TypeScript and Swift, on Cloudflare, AWS and Apple platforms.',
     body: `
       <div class="terminal-card">
         <div class="terminal-bar">
-          <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="terminal-title">andrew@palace — zsh</span>
+          <span class="terminal-title">andrew@palace</span>
         </div>
         <div class="terminal-body">
           <div><span class="t-prompt">›</span> <span class="t-val">stack --summary</span></div>
-          <div><span class="t-key">edge</span>    <span class="t-val">Cloudflare Workers · Hono · AWS Lambda · SST</span></div>
-          <div><span class="t-key">apple</span>   <span class="t-val">Swift · SwiftUI · Core ML</span></div>
-          <div><span class="t-key">web</span>     <span class="t-val">React · Next.js · Astro · TypeScript</span></div>
-          <div><span class="t-key">shell</span>   <span class="t-val">Bun · Deno · Bash · custom CLIs</span></div>
+          <div><span class="t-key">edge</span>    <span class="t-val">Cloudflare Workers, Hono, AWS Lambda, SST, Redis</span></div>
+          <div><span class="t-key">apple</span>   <span class="t-val">Swift, SwiftUI, Core ML</span></div>
+          <div><span class="t-key">web</span>     <span class="t-val">React, Next.js, Astro, TypeScript</span></div>
+          <div><span class="t-key">shell</span>   <span class="t-val">Bun, Deno, Bash, custom CLIs</span></div>
         </div>
         <div class="terminal-actions">
-          <button type="button" data-inline-cmd="open">open live prompt /</button>
+          <button type="button" data-inline-cmd="open">open terminal</button>
           <button type="button" data-inline-cmd="pulse">pulse</button>
-          <button type="button" data-inline-cmd="prism">prism</button>
         </div>
       </div>
       <div class="stack-list">
         <article class="stack-group">
           <div class="stack-head">
             <span class="stack-icon" aria-hidden="true">${ICONS.cloud}</span>
-            <h3>At the edge &amp; in the cloud</h3>
+            <h3>Cloud services</h3>
           </div>
-          <p>Cloudflare Workers, Hono, AWS Lambda, and SST. Event-driven services, sensible caching, and automation that removes repetitive work.</p>
-          <div class="tag-row"><span class="tag">Cloudflare Workers</span><span class="tag">Hono</span><span class="tag">TypeScript</span><span class="tag">Redis</span><span class="tag">REST APIs</span></div>
+          <p>Event-driven services, caching, and automation that removes repetitive work.</p>
         </article>
         <article class="stack-group">
           <div class="stack-head">
             <span class="stack-icon" aria-hidden="true">${ICONS.apple}</span>
-            <h3>On Apple’s platforms</h3>
+            <h3>Apple platforms</h3>
           </div>
-          <p>Swift and SwiftUI for experiences that feel at home on iOS and macOS. Native capabilities and on-device intelligence are especially interesting to me.</p>
-          <div class="tag-row"><span class="tag">Swift</span><span class="tag">SwiftUI</span><span class="tag">Core ML</span><span class="tag">macOS / iOS</span></div>
+          <p>Native iOS and macOS apps. On-device intelligence is the part that interests me most.</p>
         </article>
         <article class="stack-group">
           <div class="stack-head">
             <span class="stack-icon" aria-hidden="true">${ICONS.browser}</span>
-            <h3>In the browser</h3>
+            <h3>Web front ends</h3>
           </div>
-          <p>React, Next.js, and Astro, with performance treated as part of the experience. A fast page is a design decision as much as an engineering one.</p>
-          <div class="tag-row"><span class="tag">React</span><span class="tag">Next.js</span><span class="tag">Astro</span></div>
+          <p>I treat page speed as a design decision as much as an engineering one.</p>
         </article>
         <article class="stack-group">
           <div class="stack-head">
             <span class="stack-icon" aria-hidden="true">${ICONS.cli}</span>
-            <h3>At the command line</h3>
+            <h3>Command line</h3>
           </div>
-          <p>Bun, Deno, Bash, and tools I build myself. If something interrupts the flow often enough, there’s probably a useful little tool waiting to happen.</p>
-          <div class="tag-row"><span class="tag">Bun</span><span class="tag">Deno</span><span class="tag">Bash</span><span class="tag">zsh</span></div>
+          <p>If something interrupts me often enough, I build a small tool for it.</p>
         </article>
       </div>
     `
@@ -265,78 +218,64 @@ const places = [
   {
     id: 'family',
     title: 'Dad',
-    coord: 'HOME · W',
     x: -5.7, z: 2.3,
     lx: -5.8, ly: 3.15, lz: 2.3,
     color: '#c95c4e',
-    heading: 'My favorite<br>place to be.',
-    lead: 'Husband. Dad. Here for the little moments.',
+    heading: 'Dad to David, Ethan and Zoe',
+    lead: 'Husband to Yafit.',
     body: `
-      <div class="family-roster" aria-label="Family members">
-        <span>Yafit</span><i></i><span>David</span><i></i><span>Ethan</span><i></i><span>Zoe</span>
-      </div>
       <figure class="story-figure ratio-square">
-        <img src="assets/family.jpg" width="1600" height="1600" loading="lazy" alt="Illustrated moment between a father and baby">
-        <figcaption>The center everything else circles around <span>HOME</span></figcaption>
+        <img src="assets/family-944.jpg" width="944" height="944" loading="lazy" alt="Illustrated moment between a father and baby">
       </figure>
-      <p>Life with Yafit and our three kids — David, Ethan, and Zoe — is the center everything else circles around.</p>
+      <p>Family is the center everything else circles around.</p>
       <figure class="story-figure ratio-landscape">
-        <img src="assets/kids.jpg" width="1792" height="1344" loading="lazy" alt="Two boys sitting together on a park bench">
-        <figcaption>Ordinary moments &amp; neighborhood benches <span>ISRAEL</span></figcaption>
+        <img src="assets/kids-944.jpg" width="944" height="708" loading="lazy" alt="Two boys sitting together on a park bench">
       </figure>
-      <p>Family time, new places, and the ordinary moments in between keep me grounded. Building a good life matters just as much as building good software.</p>
-      <div class="tag-row">
-        <span class="tag">Family first</span>
-        <span class="tag">Israel</span>
-        <span class="tag">Everyday adventures</span>
-      </div>
+      <p>Family time, new places and the ordinary moments in between keep me grounded. Building a good life matters as much as building good software.</p>
     `
   },
   {
     id: 'hobbies',
     title: 'Stay sharp',
-    coord: 'RECHARGE · S',
     x: 0.3, z: 7,
     lx: -0.05, ly: 3.65, lz: 6.95,
     color: '#b87616',
-    heading: 'There’s a world<br>outside the editor.',
-    lead: 'Move a little. Explore a little. Come back with better ideas.',
+    heading: 'Outside the editor',
+    lead: 'Fitness, travel, movies and games.',
     body: `
       <figure class="story-figure ratio-square">
-        <img src="assets/adventure.jpg" width="1254" height="1254" loading="lazy" alt="JUST ANDREW desk lifestyle illustration">
-        <figcaption>Keep moving, stay curious <span>DAILY RESET</span></figcaption>
+        <img src="assets/adventure-944.jpg" width="944" height="944" loading="lazy" alt="Illustration of Andrew at his desk">
       </figure>
       <article class="hobby-block">
         <div class="hobby-head">
           <span class="hobby-icon" aria-hidden="true">${ICONS.activity}</span>
-          <h3>Stay sharp</h3>
+          <h3>Fitness</h3>
         </div>
-        <p>Fitness is a chance to reset, build discipline, and get out of my own head. Progress has a way of carrying over into the rest of life.</p>
+        <p>Training resets my head and builds discipline that carries into everything else.</p>
       </article>
       <article class="hobby-block">
         <div class="hobby-head">
           <span class="hobby-icon" aria-hidden="true">${ICONS.compass}</span>
-          <h3>Take the scenic route</h3>
+          <h3>Travel</h3>
         </div>
-        <p>Travel, time around the water, and a family adventure are always welcome. New surroundings tend to come with new perspectives.</p>
+        <p>Time around the water and family trips are always welcome. New places change how I see things.</p>
       </article>
       <figure class="story-figure ratio-portrait">
-        <img src="assets/cinema.jpg" width="1344" height="1792" loading="lazy" alt="Child with popcorn enjoying a movie theater">
-        <figcaption>Cinema nights &amp; good stories <span>NOW SHOWING</span></figcaption>
+        <img src="assets/cinema-944.jpg" width="944" height="1258" loading="lazy" alt="Child with popcorn enjoying a movie theater">
       </figure>
       <article class="hobby-block">
         <div class="hobby-head">
           <span class="hobby-icon" aria-hidden="true">${ICONS.film}</span>
-          <h3>Follow the curiosity</h3>
+          <h3>Movies and games</h3>
         </div>
-        <p>Movies, games, good food, and a good idea to tinker with. Not every interest needs a deliverable.</p>
+        <p>Movies, games, good food and an idea to tinker with. Not every interest needs a deliverable.</p>
       </article>
     `
   }
 ];
 
 const C = {
-  water: '#1ec8d4', waterNight: '#093444', waterPrism: '#351854', skyPrism: '#241138',
+  water: '#1ec8d4', waterNight: '#093444',
   shoal: '#5ee8e8', shoalNight: '#125a6c',
   sky: '#7ec8e8', skyNight: '#0d2430',
   pcb: '#0c4b39', pcbDark: '#073125', pcbEdge: '#156a52',
@@ -354,9 +293,10 @@ const islandRadii = { about: 2.45, projects: 2.58, career: 2.52, tools: 2.52, fa
 const outerIslets = [[-12.2, -7.2, 1.05], [-8.6, -12, 0.72], [11.6, -9.2, 0.95], [13.5, 5.4, 0.68], [-8.5, 10.4, 0.82], [9.2, 11, 0.58]];
 
 let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, controls, goal = null, goalZoom = 1;
-let mood = 'day';
-const moodBlend = { night: 0, prism: 0 };
-let paused = false, toastTimer = null, completedNotified = false;
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+let mood = darkQuery.matches ? 'night' : 'day';
+const moodBlend = { night: 0 };
+let paused = true, toastTimer = null, completedNotified = false;
 const labels = [], roofs = [], cutaways = [], boats = [], ripples = [], neonMats = [], shoalMats = [];
 const spinners = [], pulses = [], sways = [], twinkling = [], beaconBeams = [];
 const visited = new Set();
@@ -383,8 +323,8 @@ function openPlace(id) {
   const idx = places.findIndex(p => p.id === id);
   const p = places[idx];
   if (!p) return;
+  if (!active) lastFocus = document.activeElement;
   active = id;
-  lastFocus = document.activeElement;
   const next = places[(idx + 1) % places.length];
   sound.playPlace(idx);
   markVisited(id);
@@ -393,7 +333,7 @@ function openPlace(id) {
   spawnRipple(p.x, p.z, 0.9);
 
   $('#detail').dataset.place = id;
-  $('#detail-badge').innerHTML = `<span class="detail-badge-icon" aria-hidden="true">${ICONS[id]}</span><span>${p.title}</span><span class="detail-badge-coord">${p.coord}</span>`;
+  $('#detail-badge').innerHTML = `<span class="detail-badge-icon" aria-hidden="true">${ICONS[id]}</span><span>${p.title}</span>`;
   $('#detail-content').innerHTML = `<h2 id="detail-title">${p.heading}</h2><div class="lead">${p.lead}</div>${p.body}`;
   $('#next-place-label').textContent = `Next: ${next.title}`;
   renderDetailDots();
@@ -462,27 +402,26 @@ function markVisited(id) {
   if (badge) {
     const done = visited.size === places.length;
     badge.classList.toggle('complete', done);
-    badge.querySelector('span').textContent = done
-      ? `${visited.size} / ${places.length} · all corners found`
-      : `${visited.size} / ${places.length} explored`;
+    badge.querySelector('span').textContent = `${visited.size} of ${places.length} visited`;
   }
   if (visited.size === places.length && prevSize < places.length && !completedNotified) {
     completedNotified = true;
     sound.playComplete();
     triggerPulse(true);
-    showToast('All 6 corners explored — welcome inside Andrew’s mind.', 4000);
+    showToast('You have visited all six islands.', 4000);
   }
 }
-// Mood system: day | night | prism
+// Mood system: day | night
 function setMood(nextMood, { announce = true } = {}) {
   mood = nextMood;
   document.body.classList.toggle('night', mood === 'night');
-  document.body.classList.toggle('prism', mood === 'prism');
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', mood === 'prism' ? '#241138' : mood === 'night' ? '#0c2230' : '#1ec8d4');
+    metaTheme.setAttribute('content', mood === 'night' ? C.skyNight : C.sky);
   }
+  // Browser chrome and safe-area edges match the page sky.
+  document.documentElement.style.setProperty('--html-bg', metaTheme?.content || C.sky);
 
   const dayBtn = $('#daynight');
   if (dayBtn) {
@@ -491,13 +430,8 @@ function setMood(nextMood, { announce = true } = {}) {
     dayBtn.title = label;
   }
 
-  const prismBtn = $('#sigil-prism');
-  if (prismBtn) {
-    prismBtn.setAttribute('aria-pressed', String(mood === 'prism'));
-  }
-
   if (renderer?.isSoftware && water) {
-    const col = mood === 'prism' ? C.waterPrism : mood === 'night' ? C.waterNight : C.water;
+    const col = mood === 'night' ? C.waterNight : C.water;
     water.material = material(col, { roughness: 0.35, metalness: 0.12 });
     renderer.last = '';
   }
@@ -507,9 +441,8 @@ function setMood(nextMood, { announce = true } = {}) {
 
   if (announce) {
     const labelsMap = {
-      day: 'Tropical Day — sunlit lagoon',
-      night: 'Neon Night — bioluminescent tide',
-      prism: 'Prism Flow — From Glitch to Glory',
+      day: 'Day',
+      night: 'Night',
     };
     showToast(labelsMap[mood]);
   }
@@ -559,8 +492,8 @@ function openTerminal() {
   const bar = $('#cmd-bar');
   if (!bar) return;
   if (!$('#cmd-log').childElementCount) {
-    appendLog('ANDREW.OS v2.6 · cyber-tropical memory palace', 'out');
-    appendLog('Type "help" for commands, or click a chip above.', 'out');
+    executeCommand('cat contact.txt');
+    appendLog('Type "help" for more commands.', 'out');
   }
   bar.hidden = false;
   $('#cmd-input')?.focus();
@@ -573,7 +506,7 @@ function closeTerminal() {
 
 function resolvePlace(query) {
   const q = query.toLowerCase().trim().replace(/^[@#/]+/, '');
-  return places.find((p) => p.id === q || p.title.toLowerCase() === q || p.aliases.includes(q));
+  return places.find((p) => p.id === q || p.title.toLowerCase() === q || p.title.toLowerCase().replace(/^@/, '') === q);
 }
 
 function executeCommand(raw, { silentOpen = false } = {}) {
@@ -594,16 +527,23 @@ function executeCommand(raw, { silentOpen = false } = {}) {
   switch (cmd) {
     case 'help':
     case '?':
-      appendLog('Commands: ls · goto <place> · whoami · stack · repos · resume');
-      appendLog('World:    day · night · prism · pulse · sound on|off · pause · play · reset · clear');
+      appendLog('Commands: cat contact.txt · ls · goto <place> · whoami · stack · repos · resume');
+      appendLog('World:    day · night · pulse · sound on|off · pause · play · reset · clear');
       break;
     case 'ls':
     case 'places':
     case 'islands':
       appendLog(places.map((p) => `${p.id.padEnd(9)} ${p.title}`).join('\n'));
       break;
+    case 'cat':
+      if (!/^contact(\.txt)?$/.test(arg)) { ok = false; appendLog(`cat: ${arg || '?'}: No such file. Try "cat contact.txt".`, 'warn'); break; }
+      appendLog('Andrew Robida, solo developer in Israel');
+      appendLog('email   afrobida@gmail.com');
+      appendLog('github  github.com/arobida');
+      appendLog('handle  @theafr');
+      break;
     case 'whoami':
-      appendLog('Andrew Robida (@theafr) — Solo developer, Marine veteran, Dad. Based in Israel.');
+      appendLog('Andrew Robida (@theafr). Solo developer, Marine veteran, dad. Based in Israel.');
       break;
     case 'stack':
       appendLog('Edge/Cloud: Cloudflare Workers, Hono, AWS Lambda, SST, TypeScript');
@@ -629,24 +569,17 @@ function executeCommand(raw, { silentOpen = false } = {}) {
         openPlace(target.id);
       } else {
         ok = false;
-        appendLog(`Unknown corner "${arg || ''}". Try: ${places.map((p) => p.id).join(', ')}`, 'warn');
+        appendLog(`No island called "${arg || ''}". Try: ${places.map((p) => p.id).join(', ')}`, 'warn');
       }
       break;
     }
     case 'day':
       setMood('day');
-      appendLog('Atmosphere set to Tropical Day.');
+      appendLog('Day mode on.');
       break;
     case 'night':
       setMood('night');
-      appendLog('Atmosphere set to Neon Night.');
-      break;
-    case 'prism':
-    case 'glitch':
-    case 'vibe':
-    case 'psycho':
-      setMood(mood === 'prism' && cmd === 'prism' ? 'day' : 'prism');
-      appendLog(mood === 'prism' ? 'Prism flow engaged — From Glitch to Glory.' : 'Returned to Tropical Day.');
+      appendLog('Night mode on.');
       break;
     case 'pulse':
     case 'jump':
@@ -658,7 +591,7 @@ function executeCommand(raw, { silentOpen = false } = {}) {
     case 'sound': {
       const want = arg.toLowerCase() === 'off' ? false : arg.toLowerCase() === 'on' ? true : !sound.enabled;
       const nowOn = sound.setEnabled(want);
-      $('#sigil-sound')?.setAttribute('aria-pressed', String(nowOn));
+      $('#menu-sound')?.setAttribute('aria-pressed', String(nowOn));
       appendLog(`Ambient synth & chimes: ${nowOn ? 'ON' : 'OFF'}.`);
       break;
     }
@@ -703,7 +636,7 @@ function executeCommand(raw, { silentOpen = false } = {}) {
 function setMotionPaused(nextPaused) {
   paused = Boolean(nextPaused);
   document.body.classList.toggle('motion-paused', paused);
-  const btn = $('#sigil-motion');
+  const btn = $('#menu-motion');
   if (btn) {
     btn.dataset.paused = String(paused);
     btn.setAttribute('aria-label', paused ? 'Resume ambient motion' : 'Pause ambient motion');
@@ -715,6 +648,19 @@ function setMotionPaused(nextPaused) {
 document.querySelectorAll('[data-place]').forEach((b) => {
   b.onclick = () => openPlace(b.dataset.place);
 });
+$('#menu-toggle').onclick = () => {
+  const open = $('#menu-toggle').getAttribute('aria-expanded') !== 'true';
+  $('#menu-toggle').setAttribute('aria-expanded', String(open));
+  $('#menu-panel').hidden = !open;
+};
+const closeMenu = () => { $('#menu-toggle').setAttribute('aria-expanded', 'false'); $('#menu-panel').hidden = true; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#map-menu')) closeMenu(); });
+$('#menu-sound').onclick = () => $('#menu-sound').setAttribute('aria-pressed', String(sound.setEnabled(!sound.enabled)));
+$('#menu-motion').onclick = () => setMotionPaused(!paused);
+$('#menu-zoom-in').onclick = () => { if (camera) goalZoom = Math.min(3.8, camera.zoom * 1.25); };
+$('#menu-zoom-out').onclick = () => { if (camera) goalZoom = Math.max(0.65, camera.zoom / 1.25); };
+$('#menu-reset').onclick = () => { closePlace(); resetCamera(); };
 $('#close').onclick = closePlace;
 $('#back-map').onclick = closePlace;
 $('#shade').onclick = closePlace;
@@ -727,8 +673,6 @@ $('#next-place').onclick = () => {
   const next = places[(places.findIndex((p) => p.id === active) + 1) % places.length];
   openPlace(next.id);
 };
-$('#start').onclick = () => openPlace('about');
-$('#pulse-btn').onclick = () => triggerPulse();
 $('#open-cmd').onclick = () => {
   const bar = $('#cmd-bar');
   if (bar.hidden) openTerminal();
@@ -758,22 +702,11 @@ document.querySelectorAll('[data-cmd]').forEach((btn) => {
   btn.onclick = () => executeCommand(btn.dataset.cmd);
 });
 
-$('#sigil-sound').onclick = () => {
-  const on = sound.toggle();
-  $('#sigil-sound').setAttribute('aria-pressed', String(on));
-  showToast(on ? 'Ambient ocean & synth chimes on' : 'Sound muted');
-};
-$('#sigil-motion').onclick = () => {
-  setMotionPaused(!paused);
-  showToast(paused ? 'Ambient motion paused' : 'Ambient motion resumed');
-};
-$('#sigil-prism').onclick = () => {
-  setMood(mood === 'prism' ? 'day' : 'prism');
-};
-$('#compass-btn').onclick = () => {
-  resetCamera();
-  sound.playHover();
-  showToast('N · Aligned north');
+$('#start-world').onclick = (e) => {
+  e.currentTarget.remove();
+  document.body.classList.add('world-on');
+  setMotionPaused(false);
+  $('#menu-sound').setAttribute('aria-pressed', String(sound.setEnabled(true)));
 };
 
 document.addEventListener('keydown', (e) => {
@@ -1188,7 +1121,7 @@ function buoy(x, z) {
   top.castShadow = false;
   twinkling.push({ mat: top.material, phase: rnd() * 6 });
 }
-// Custom GLSL Liquid Ocean Shader (poster-banded tropical currents + island foam rings + interactive ripples + Prism marbling)
+// Custom GLSL Liquid Ocean Shader (poster-banded tropical currents + island foam rings + interactive ripples)
 function createOceanMaterial() {
   const islandVecs = [
     ...places.map((p) => new THREE.Vector3(p.x, p.z, islandRadii[p.id] * 1.12)),
@@ -1198,7 +1131,6 @@ function createOceanMaterial() {
   waterUniforms = {
     uTime: { value: 0 },
     uNight: { value: 0 },
-    uPrism: { value: 0 },
     uFogColor: { value: new THREE.Color(C.sky) },
     uIslands: { value: islandVecs },
     uRipples: {
@@ -1224,7 +1156,6 @@ function createOceanMaterial() {
     fragmentShader: `
       uniform float uTime;
       uniform float uNight;
-      uniform float uPrism;
       uniform vec3 uFogColor;
       uniform vec3 uIslands[12];
       uniform vec4 uRipples[4];
@@ -1237,22 +1168,6 @@ function createOceanMaterial() {
         float w2 = cos(q.y * 1.5 - t * 0.42 + sin(q.x * 1.2 + q.y * 0.6 + t * 0.25));
         float w3 = sin((q.x - q.y) * 1.9 + t * 0.48 + w1 * 1.35);
         return (w1 + w2 + w3) * 0.3333;
-      }
-
-      vec3 prismPalette(float phase) {
-        vec3 c0 = vec3(0.96, 0.43, 0.28); // sunset coral
-        vec3 c1 = vec3(0.97, 0.76, 0.24); // warm gold
-        vec3 c2 = vec3(0.90, 0.28, 0.58); // electric magenta
-        vec3 c3 = vec3(0.14, 0.82, 0.80); // cyber aqua
-        vec3 c4 = vec3(0.32, 0.16, 0.54); // cosmic violet
-        float s = fract(phase) * 5.0;
-        float idx = floor(s);
-        float f = smoothstep(0.12, 0.88, fract(s));
-        if (idx < 0.5) return mix(c0, c1, f);
-        if (idx < 1.5) return mix(c1, c2, f);
-        if (idx < 2.5) return mix(c2, c3, f);
-        if (idx < 3.5) return mix(c3, c4, f);
-        return mix(c4, c0, f);
       }
 
       void main() {
@@ -1279,17 +1194,7 @@ function createOceanMaterial() {
         float bioThread = smoothstep(0.76, 0.9, abs(sin(f * 6.283 + t * 0.4)));
         colNight += nightGlow * bioThread * 0.16;
 
-        // Prism ("From Glitch to Glory") poster-marbled liquid
-        float radial = length(p) * 0.045;
-        float prismPhase = radial - t * 0.09 + f * 0.72;
-        vec3 colPrism = prismPalette(prismPhase);
-        // Fine ink contour line along poster band seams in prism mode
-        float seam = abs(fract(prismPhase * 5.0) - 0.5);
-        float inkLine = 1.0 - smoothstep(0.43, 0.485, seam);
-        colPrism = mix(vec3(0.08, 0.05, 0.12), colPrism, mix(1.0, inkLine, 0.55));
-
         vec3 col = mix(colDay, colNight, uNight);
-        col = mix(col, colPrism, uPrism);
 
         // Concentric animated foam rings around every island & islet
         float minDist = 99.0;
@@ -1302,14 +1207,12 @@ function createOceanMaterial() {
         if (minDist < 2.2) {
           float shoreGlow = smoothstep(1.8, 0.0, minDist);
           vec3 shallowCol = mix(vec3(0.48, 0.93, 0.90), vec3(0.15, 0.65, 0.68), uNight);
-          shallowCol = mix(shallowCol, vec3(0.98, 0.84, 0.42), uPrism * 0.7);
           col = mix(col, shallowCol, shoreGlow * 0.45);
 
           float ringWave = sin(minDist * 5.2 - t * 2.2 + f * 1.4);
           float foam = smoothstep(0.72, 0.92, ringWave) * smoothstep(1.55, 0.05, minDist);
           float innerFoam = smoothstep(0.28, 0.02, minDist);
           vec3 foamCol = mix(vec3(0.94, 0.99, 0.98), vec3(0.32, 0.92, 0.86), uNight * 0.7);
-          foamCol = mix(foamCol, vec3(1.0, 0.94, 0.75), uPrism);
           col = mix(col, foamCol, clamp(foam * 0.58 + innerFoam * 0.72, 0.0, 0.85));
         }
 
@@ -1322,7 +1225,6 @@ function createOceanMaterial() {
             float dist = abs(length(p - rip.xy) - rad);
             float ring = smoothstep(0.42, 0.04, dist) * (1.0 - age / 3.6) * rip.w;
             vec3 ripCol = mix(vec3(0.96, 1.0, 0.98), vec3(0.18, 0.94, 0.85), uNight);
-            ripCol = mix(ripCol, vec3(0.98, 0.92, 0.42), uPrism);
             col = mix(col, ripCol, clamp(ring * 0.78, 0.0, 0.9));
           }
         }
@@ -1518,7 +1420,7 @@ function makeCity() {
 
   // llmate — token-pipeline pavilion with glowing lime crystal core
   building(gh, -1.38, -1.12, 0.74, 0.72, 1.02, '#192a38', C.charcoal, { winA: C.neonLime, winB: C.neon, goldTrim: false });
-  cyl(gh, -1.38, 1.58, -1.12, 0.22, 0.08, 0.34, neon(C.neonLime, 0.7, 1.6), 6); // token funnel prism
+  cyl(gh, -1.38, 1.58, -1.12, 0.22, 0.08, 0.34, neon(C.neonLime, 0.7, 1.6), 6); // token funnel crystal
   sign(gh, 'llmate', -1.38, 0.98, -0.72, 0.74, '#0c1c18', C.neonLime);
 
   // NOMAD shipping-crate outpost with mini yellow crane boom
@@ -1667,7 +1569,7 @@ function makeCity() {
   bigLabel(term, 'TERMINAL', 0, 3.72, 0.14, 2.35, C.neonLime, '#071612');
 
   // Distinct Stack Pavilions
-  // Apple / SwiftUI pavilion — sleek silver cube with glowing coral Swift prism wing
+  // Apple / SwiftUI pavilion — sleek silver cube with glowing coral Swift crystal wing
   building(term, 1.32, 0.56, 0.66, 0.62, 1.0, '#dce4ee', '#adb9c9', { winA: C.neonOrange, winB: C.neon, goldTrim: false });
   const swiftWing = cone(term, 1.32, 1.62, 0.56, 0.26, 0.38, neon(C.neonOrange, 0.7, 1.65), 4);
   swiftWing.rotation.z = -0.35;
@@ -1978,7 +1880,7 @@ function setup() {
   controls.target.set(0, 0, 0);
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
-  controls.addEventListener('start', () => { goal = null; goalZoom = camera.zoom; });
+  controls.addEventListener('start', () => { document.body.classList.add('has-moved'); goal = null; goalZoom = camera.zoom; });
   controls.addEventListener('end', () => { goalZoom = camera.zoom; });
 
   makeCity();
@@ -2039,18 +1941,13 @@ function setup() {
     }
   });
 
-  $('#zoom-in').onclick = () => { goalZoom = Math.min(3.8, camera.zoom * 1.25); };
-  $('#zoom-out').onclick = () => { goalZoom = Math.max(0.65, camera.zoom / 1.25); };
-  $('#reset').onclick = () => { closePlace(); resetCamera(); };
-  $('#daynight').onclick = () => setMood(mood === 'night' ? 'day' : 'night');
-
   animate();
 }
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
   const aspect = innerWidth / innerHeight;
-  const size = mobile() ? 24.5 / aspect : 25.5;
+  const size = mobile() ? 24.5 / aspect : Math.max(25.5, 40.8 / aspect);
   const shift = mobile() ? -0.04 : 0.12;
   camera.left = -size * aspect * (0.5 + shift);
   camera.right = size * aspect * (0.5 - shift);
@@ -2066,8 +1963,9 @@ function resetCamera() {
   goalZoom = 1;
 }
 const projected = new THREE.Vector3();
-const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight), skyPrism = new THREE.Color(C.skyPrism);
-const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8'), sunPrism = new THREE.Color('#ff9ee8');
+const WORLD_RADIUS = 11;
+const skyDay = new THREE.Color(C.sky), skyNight = new THREE.Color(C.skyNight);
+const sunDay = new THREE.Color('#fff2d2'), sunNight = new THREE.Color('#8fc4e8');
 const shoalDay = new THREE.Color(C.shoal), shoalNight = new THREE.Color(C.shoalNight);
 const tmpColor = new THREE.Color();
 let lastFrame = performance.now(), crtBlinkAt = 0;
@@ -2081,18 +1979,17 @@ function animate() {
 
   const k = reduced ? 1 : Math.min(1, dt * 3.2);
   moodBlend.night += ((mood === 'night' ? 1 : 0) - moodBlend.night) * k;
-  moodBlend.prism += ((mood === 'prism' ? 1 : 0) - moodBlend.prism) * k;
-  const nb = moodBlend.night, pb = moodBlend.prism, dark = Math.min(1, nb + pb);
+  const nb = moodBlend.night, dark = nb;
 
-  tmpColor.copy(skyDay).lerp(skyNight, nb).lerp(skyPrism, pb);
+  tmpColor.copy(skyDay).lerp(skyNight, nb);
   scene.background.copy(tmpColor);
   scene.fog.color.copy(tmpColor);
   hemi.intensity = 2.45 - 1.53 * dark;
   sun.intensity = 3.45 - 2.27 * dark;
-  sun.color.copy(sunDay).lerp(sunNight, nb).lerp(sunPrism, pb);
+  sun.color.copy(sunDay).lerp(sunNight, nb);
   neonMats.forEach(m => {
     const d = m.userData?.dayIntensity ?? 0.6, n = m.userData?.nightIntensity ?? 1.65;
-    m.emissiveIntensity = d + (n - d) * dark + pb * 0.35;
+    m.emissiveIntensity = d + (n - d) * dark;
   });
   shoalMats.forEach(m => {
     m.color.copy(shoalDay).lerp(shoalNight, dark);
@@ -2101,7 +1998,6 @@ function animate() {
   if (waterUniforms) {
     waterUniforms.uTime.value = time;
     waterUniforms.uNight.value = nb;
-    waterUniforms.uPrism.value = pb;
     waterUniforms.uFogColor.value.copy(tmpColor);
   }
 
@@ -2133,6 +2029,12 @@ function animate() {
   if (Math.abs(camera.zoom - goalZoom) > 0.001) {
     camera.zoom = THREE.MathUtils.lerp(camera.zoom, goalZoom, reduced ? 1 : 0.09);
     camera.updateProjectionMatrix();
+  }
+  // World boundary: keep the pan target over the archipelago.
+  const t = controls.target, r = Math.hypot(t.x, t.z);
+  if (r > WORLD_RADIUS) {
+    const k = WORLD_RADIUS / r, dx = t.x * k - t.x, dz = t.z * k - t.z;
+    t.x += dx; t.z += dz; camera.position.x += dx; camera.position.z += dz;
   }
   controls.update();
 
@@ -2186,7 +2088,7 @@ function animate() {
     const x = (projected.x * 0.5 + 0.5) * innerWidth;
     const y = (-projected.y * 0.5 + 0.5) * innerHeight;
     l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-    l.el.style.opacity = projected.z > 1 || x < 14 || x > innerWidth - 14 || y < 86 || y > innerHeight - 108 ? '0' : '1';
+    l.el.style.opacity = projected.z > 1 || x < 14 || x > innerWidth - 14 || y < 86 || y > innerHeight - (mobile() ? 160 : 108) ? '0' : '1';
     l.el.style.pointerEvents = l.el.style.opacity === '0' ? 'none' : 'auto';
   }
 
@@ -2205,6 +2107,8 @@ try {
 } finally {
   $('#loading').style.opacity = '0';
   setTimeout(() => $('#loading').remove(), 550);
+  setMood(mood, { announce: false });
+  darkQuery.addEventListener('change', (e) => setMood(e.matches ? 'night' : 'day', { announce: false }));
   const initial = location.hash.slice(1);
   if (places.some(p => p.id === initial)) openPlace(initial);
 }

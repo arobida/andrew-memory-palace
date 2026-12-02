@@ -21,7 +21,7 @@ npm run check   # syntax-check all scene and audio modules
 
 | Path | Role |
 |------|------|
-| `dist/index.html` | Shell, HUD chrome, atmosphere sigils, interactive terminal bar |
+| `dist/index.html` | Shell, map controls, dock, interactive terminal bar |
 | `dist/app.js` | Three.js archipelago, GLSL ocean shader, circuit pulses, camera, terminal commands |
 | `dist/sound.js` | Pure Web Audio API procedural soundscapes, chimes, and tactile feedback |
 | `dist/style.css` | Risograph print-poster texture, custom SVG cursors, Day/Night/Prism themes, responsive layout |
@@ -33,14 +33,14 @@ npm run check   # syntax-check all scene and audio modules
 - **Navigate:** Drag to pan · scroll/pinch to zoom · right-drag to orbit · tap any island, label, or dock item to open its story
 - **Pulse bridges (`Space`):** Send a radial circuit surge and ripple across the archipelago
 - **Live Terminal (`/` or `›_`):** Run commands (`help`, `ls`, `goto <place>`, `whoami`, `stack`, `repos`, `day`, `night`, `prism`, `pulse`, `sound on|off`, `reset`) — also echoed live onto the 3D Terminal tower’s CRT screen
-- **Atmosphere sigils:** Bottom-left controls for procedural ambient sound, pausing/resuming ambient motion (WCAG 2.2.2), and toggling **Prism Flow** ("From Glitch to Glory")
-- **Discovery progress:** Tracks explored corners (`0 / 6`) with a celebratory surge when all six are discovered
+- **Map controls:** One group (right rail on desktop, row above the dock on phones) for zoom, reset, compass, day/night, procedural ambient sound, pausing/resuming ambient motion (WCAG 2.2.2), and toggling **Prism Flow** ("From Glitch to Glory")
+- **Discovery progress:** Tracks explored corners (`0 of 6 visited`) with a celebratory surge when all six are discovered
 - **Keyboard:** `Escape` closes the terminal or detail sheet; `Tab` stays trapped inside open drawers
 
 ## Content notes
 
 - Copy is rewritten from résumé context (not pasted verbatim).
-- Illustration assets live in `dist/assets/` (`andrew.jpg`, `story.jpg`, `family.jpg`, `kids.jpg`, `adventure.jpg`, `cinema.jpg`).
+- Illustration assets live in `dist/assets/` (the panels load the resized `*-944.jpg` / `andrew-264.jpg` copies; the full-size `.jpg` files are the originals).
 - Résumé PDF: `dist/assets/andrew-robida-resume.pdf`.
 
 ## Credits

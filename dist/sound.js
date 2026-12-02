@@ -137,7 +137,7 @@ export class SoundEngine {
 
   setMoodTone(mood) {
     if (!this.ctx || !this.padFilter) return;
-    const target = mood === 'prism' ? 760 : mood === 'night' ? 320 : 480;
+    const target = mood === 'night' ? 320 : 480;
     this.padFilter.frequency.setTargetAtTime(target, this.ctx.currentTime, 0.4);
   }
 
@@ -202,9 +202,7 @@ export class SoundEngine {
   playModeShift(mood) {
     this.setMoodTone(mood);
     if (!this.enabled) return;
-    if (mood === 'prism') {
-      this.playChord([523.25, 659.25, 783.99, 987.77, 1174.66], 0.45, 'triangle');
-    } else if (mood === 'night') {
+    if (mood === 'night') {
       this.playChord([440, 392, 329.63], 0.42, 'sine');
     } else {
       this.playChord([392, 493.88, 587.33], 0.38, 'triangle');
