@@ -35,10 +35,6 @@
         <span class="term-label">Terminal</span>
         <span class="term-key">/</span>
       </button>
-      <a class="contact-link" href="mailto:afrobida@gmail.com">
-        <span>Email me</span>
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="m3 6 7 5 7-5"/></svg>
-      </a>
     </div>
   </header>
 
@@ -49,44 +45,33 @@
       <button id="start-world" class="start-world" type="button">Start the world <small>with sound</small></button>
     </section>
 
-    <nav class="dock" aria-label="Islands">
-      <button type="button" data-place="about">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
-        </span>
-        <b>@theafr</b>
+    <div class="menu" id="map-menu">
+      <div class="menu-panel" id="menu-panel" hidden>
+        <button type="button" id="menu-sound" aria-pressed="false" aria-label="Sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="on-state" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off-state" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>
+          <b>Sound</b>
+        </button>
+        <button type="button" id="menu-motion" data-paused="true" aria-label="Resume ambient motion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pause-ic" d="M9 6v12M15 6v12"/><path class="play-ic" d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+          <b>Motion</b>
+        </button>
+        <button type="button" id="menu-zoom-in" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4M11 8.5v5M8.5 11h5"/></svg>
+          <b>Zoom in</b>
+        </button>
+        <button type="button" id="menu-zoom-out" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4M8.5 11h5"/></svg>
+          <b>Zoom out</b>
+        </button>
+        <button type="button" id="menu-reset" aria-label="Reset view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/></svg>
+          <b>Reset</b>
+        </button>
+      </div>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="menu-panel" aria-label="Map controls">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
-      <button type="button" data-place="projects">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="10" r="2.2"/><path d="M7 8.2v7.6M17 12.2c0 3.2-2.5 5.8-7.8 5.8"/></svg>
-        </span>
-        <b>GitHub</b>
-      </button>
-      <button type="button" data-place="career">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 12l5.2 4.4"/></svg>
-        </span>
-        <b>Career</b>
-      </button>
-      <button type="button" data-place="tools">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"/></svg>
-        </span>
-        <b>Terminal</b>
-      </button>
-      <button type="button" data-place="family">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M12 16.3s-2.6-1.6-2.6-3.3a1.5 1.5 0 0 1 2.6-1 1.5 1.5 0 0 1 2.6 1c0 1.7-2.6 3.3-2.6 3.3Z"/></svg>
-        </span>
-        <b>Dad</b>
-      </button>
-      <button type="button" data-place="hobbies">
-        <span class="dock-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
-        </span>
-        <b>Stay sharp</b>
-      </button>
-    </nav>
+    </div>
 
   </main>
 

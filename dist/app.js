@@ -591,7 +591,7 @@ function executeCommand(raw, { silentOpen = false } = {}) {
     case 'sound': {
       const want = arg.toLowerCase() === 'off' ? false : arg.toLowerCase() === 'on' ? true : !sound.enabled;
       const nowOn = sound.setEnabled(want);
-      $('#sigil-sound')?.setAttribute('aria-pressed', String(nowOn));
+      $('#menu-sound')?.setAttribute('aria-pressed', String(nowOn));
       appendLog(`Ambient synth & chimes: ${nowOn ? 'ON' : 'OFF'}.`);
       break;
     }
@@ -636,7 +636,7 @@ function executeCommand(raw, { silentOpen = false } = {}) {
 function setMotionPaused(nextPaused) {
   paused = Boolean(nextPaused);
   document.body.classList.toggle('motion-paused', paused);
-  const btn = $('#sigil-motion');
+  const btn = $('#menu-motion');
   if (btn) {
     btn.dataset.paused = String(paused);
     btn.setAttribute('aria-label', paused ? 'Resume ambient motion' : 'Pause ambient motion');
@@ -648,6 +648,19 @@ function setMotionPaused(nextPaused) {
 document.querySelectorAll('[data-place]').forEach((b) => {
   b.onclick = () => openPlace(b.dataset.place);
 });
+$('#menu-toggle').onclick = () => {
+  const open = $('#menu-toggle').getAttribute('aria-expanded') !== 'true';
+  $('#menu-toggle').setAttribute('aria-expanded', String(open));
+  $('#menu-panel').hidden = !open;
+};
+const closeMenu = () => { $('#menu-toggle').setAttribute('aria-expanded', 'false'); $('#menu-panel').hidden = true; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#map-menu')) closeMenu(); });
+$('#menu-sound').onclick = () => $('#menu-sound').setAttribute('aria-pressed', String(sound.setEnabled(!sound.enabled)));
+$('#menu-motion').onclick = () => setMotionPaused(!paused);
+$('#menu-zoom-in').onclick = () => { if (camera) goalZoom = Math.min(3.8, camera.zoom * 1.25); };
+$('#menu-zoom-out').onclick = () => { if (camera) goalZoom = Math.max(0.65, camera.zoom / 1.25); };
+$('#menu-reset').onclick = () => { closePlace(); resetCamera(); };
 $('#close').onclick = closePlace;
 $('#back-map').onclick = closePlace;
 $('#shade').onclick = closePlace;
@@ -693,7 +706,7 @@ $('#start-world').onclick = (e) => {
   e.currentTarget.remove();
   document.body.classList.add('world-on');
   setMotionPaused(false);
-  sound.setEnabled(true);
+  $('#menu-sound').setAttribute('aria-pressed', String(sound.setEnabled(true)));
 };
 
 document.addEventListener('keydown', (e) => {
