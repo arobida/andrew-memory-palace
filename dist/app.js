@@ -9,6 +9,11 @@ import { buildSharp } from './districts/sharp.js';
 import { buildShore } from './districts/shore.js';
 import { CanvasRenderer } from './canvas-renderer.js';
 import { OrbitControls } from './assets/OrbitControls.js';
+import { RoomEnvironment } from './assets/RoomEnvironment.js';
+import { EffectComposer } from './assets/EffectComposer.js';
+import { RenderPass } from './assets/RenderPass.js';
+import { UnrealBloomPass } from './assets/UnrealBloomPass.js';
+import { OutputPass } from './assets/OutputPass.js';
 import { SoundEngine } from './sound.js';
 
 const $ = (s) => document.querySelector(s);
@@ -282,7 +287,7 @@ const places = [
   }
 ];
 
-let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, controls, goal = null, goalZoom = 1;
+let active = null, lastFocus = null, hoveredId = null, scene, camera, renderer, composer, controls, goal = null, goalZoom = 1;
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 let mood = darkQuery.matches ? 'night' : 'day';
 const moodBlend = { night: 0 };
@@ -763,7 +768,7 @@ function setup() {
   } catch {
     renderer = new CanvasRenderer();
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.25 : 1.8));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -771,12 +776,28 @@ function setup() {
   renderer.toneMappingExposure = 1.2;
   $('#world').appendChild(renderer.domElement);
 
+  if (!renderer.isSoftware) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(room, 0.04).texture;
+    scene.environmentIntensity = 0.55;
+    room.dispose();
+    pmrem.dispose();
+    if (!mobile()) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.3, 1.8));
+      composer.addPass(new OutputPass());
+    }
+  }
+
   hemi = new THREE.HemisphereLight('#fff8e6', '#18889a', 2.45);
   scene.add(hemi);
   sun = new THREE.DirectionalLight('#fff2d2', 3.45);
   sun.position.set(-14, 27, 12);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = mobile() ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 0.5, far: 88 });
   sun.shadow.normalBias = 0.035;
   sun.shadow.bias = -0.0005;
@@ -873,6 +894,7 @@ function setup() {
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
+  composer?.setSize(innerWidth, innerHeight);
   const aspect = innerWidth / innerHeight;
   const size = mobile() ? 24.5 / aspect : Math.max(25.5, 40.8 / aspect);
   const shift = mobile() ? -0.04 : 0.12;
@@ -1023,7 +1045,8 @@ function animate() {
     renderer.last = '';
     renderer.active = active;
   }
-  renderer.render(scene, camera);
+  if (composer) composer.render();
+  else renderer.render(scene, camera);
 }
 
 try {

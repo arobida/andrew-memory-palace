@@ -1,4 +1,5 @@
 import * as THREE from '../assets/three.module.js';
+import { RoundedBoxGeometry } from '../assets/RoundedBoxGeometry.js';
 
 export const C = {
   water: '#1ec8d4', waterNight: '#093444',
@@ -29,10 +30,66 @@ export function rnd() {
   return (seed - 1) / 2147483646;
 }
 
+const textureCache = new Map();
+function surfaceTexture(kind) {
+  if (textureCache.has(kind)) return textureCache.get(kind);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#e8e8e8';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 720; i++) {
+    const x = (Math.sin(i * 127.1 + 31.7) * 43758.5453) % 1;
+    const y = (Math.sin(i * 269.5 + 83.1) * 19642.349) % 1;
+    const px = Math.abs(x) * 128, py = Math.abs(y) * 128;
+    const shade = 175 + (i * 37 % 75);
+    ctx.fillStyle = `rgba(${shade},${shade},${shade},0.24)`;
+    if (kind === 'wood') {
+      ctx.fillRect(0, py, 128, 0.5 + (i % 3) * 0.35);
+      ctx.strokeStyle = 'rgba(80,80,80,0.1)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3 + i % 12, 1 + i % 3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === 'metal') {
+      ctx.fillRect(0, py, 128, 0.35);
+    } else if (kind === 'terracotta') {
+      ctx.beginPath();
+      ctx.arc(px, py, 0.4 + i % 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(px, py, 2 + i % 5, 1 + i % 3);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(kind === 'metal' ? 1 : 2, kind === 'wood' ? 3 : 2);
+  texture.anisotropy = 4;
+  textureCache.set(kind, texture);
+  return texture;
+}
+
+const surfaceColors = new Map([
+  [C.wood, 'wood'], [C.woodDark, 'wood'],
+  [C.metal, 'metal'], [C.metalDark, 'metal'],
+  [C.terracotta, 'terracotta'], [C.copper, 'metal'],
+  [C.rock, 'stone'], [C.stucco, 'stone'], [C.sand, 'stone']
+]);
 const matCache = new Map();
 export function material(color, extra = {}) {
-  const key = color + JSON.stringify(extra);
-  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.74, ...extra }));
+  const key = (color.isColor ? color.getHexString() : color) + JSON.stringify(extra);
+  if (!matCache.has(key)) {
+    const surface = surfaceColors.get(color);
+    const physical = 'clearcoat' in extra || 'transmission' in extra || 'thickness' in extra;
+    const Material = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+    matCache.set(key, new Material({
+      color,
+      roughness: surface === 'metal' ? 0.32 : 0.74,
+      metalness: surface === 'metal' ? 0.58 : 0.03,
+      ...(surface ? { map: surfaceTexture(surface) } : {}),
+      ...extra
+    }));
+  }
   return matCache.get(key);
 }
 
@@ -50,7 +107,10 @@ export function neon(color, dayIntensity = 0.6, nightIntensity = 1.65) {
 }
 
 export function glass(color = C.glass, opacity = 0.55) {
-  return material(color, { roughness: 0.18, metalness: 0.35, transparent: true, opacity });
+  return material(color, {
+    roughness: 0.14, metalness: 0.12, transparent: true, opacity,
+    transmission: 0.12, thickness: 0.08, clearcoat: 1, clearcoatRoughness: 0.12
+  });
 }
 
 export function mesh(geo, color, parent, x = 0, y = 0, z = 0, extra = {}) {
@@ -62,22 +122,43 @@ export function mesh(geo, color, parent, x = 0, y = 0, z = 0, extra = {}) {
   return m;
 }
 
+const boxGeometries = new Map();
 export function box(parent, x, y, z, w, h, d, color, extra = {}) {
-  return mesh(new THREE.BoxGeometry(w, h, d), color, parent, x, y, z, extra);
+  const key = `${w}:${h}:${d}`;
+  if (!boxGeometries.has(key)) {
+    const radius = Math.min(w, h, d) * 0.12;
+    boxGeometries.set(key, new RoundedBoxGeometry(w, h, d, innerWidth <= 820 ? 1 : 2, radius));
+  }
+  return mesh(boxGeometries.get(key), color, parent, x, y, z, extra);
 }
 
-export function cyl(parent, x, y, z, rt, rb, h, color, segments = 20, extra = {}) {
-  return mesh(new THREE.CylinderGeometry(rt, rb, h, segments), color, parent, x, y, z, extra);
+export function cyl(parent, x, y, z, rt, rb, h, color, segments = 24, extra = {}) {
+  const detail = Math.max(segments, innerWidth <= 820 ? 12 : 24);
+  return mesh(new THREE.CylinderGeometry(rt, rb, h, detail), color, parent, x, y, z, extra);
 }
 
 export function sphere(parent, x, y, z, r, color, sx = 1, sy = 1, sz = 1, extra = {}) {
-  const m = mesh(new THREE.SphereGeometry(r, 12, 8), color, parent, x, y, z, extra);
+  const m = mesh(new THREE.SphereGeometry(r, innerWidth <= 820 ? 14 : 20, innerWidth <= 820 ? 10 : 14), color, parent, x, y, z, extra);
   m.scale.set(sx, sy, sz);
   return m;
 }
 
-export function cone(parent, x, y, z, r, h, color, segments = 8, extra = {}) {
-  return mesh(new THREE.ConeGeometry(r, h, segments), color, parent, x, y, z, extra);
+export function cone(parent, x, y, z, r, h, color, segments = 16, extra = {}) {
+  return mesh(new THREE.ConeGeometry(r, h, Math.max(segments, innerWidth <= 820 ? 10 : 16)), color, parent, x, y, z, extra);
+}
+
+function pinBatch(parent, positions, r, h, color, extra = {}) {
+  const pins = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(r, r, h, innerWidth <= 820 ? 8 : 12),
+    material(color, extra),
+    positions.length
+  );
+  const matrix = new THREE.Matrix4();
+  positions.forEach(([x, y, z], i) => pins.setMatrixAt(i, matrix.makeTranslation(x, y, z)));
+  pins.castShadow = pins.receiveShadow = true;
+  pins.instanceMatrix.needsUpdate = true;
+  parent.add(pins);
+  return pins;
 }
 
 export function palm(g, x, z, s = 1, lean = -0.11) {
@@ -86,8 +167,12 @@ export function palm(g, x, z, s = 1, lean = -0.11) {
   t.scale.setScalar(s);
   t.rotation.y = rnd() * Math.PI * 2;
   g.add(t);
-  const trunk = cyl(t, 0, 0.68, 0, 0.048, 0.1, 1.38, '#c4a06a', 7);
+  const trunk = cyl(t, 0, 0.68, 0, 0.048, 0.1, 1.38, C.wood, 10);
   trunk.rotation.z = lean;
+  for (let ring = 0; ring < 5; ring++) {
+    const band = cyl(t, 0, 0.25 + ring * 0.22, 0, 0.09 - ring * 0.007, 0.092 - ring * 0.007, 0.018, C.woodDark, 10);
+    band.rotation.z = lean;
+  }
   const topX = -Math.sin(lean) * 0.65;
   sphere(t, topX, 1.38, 0, 0.14, '#2d8b46');
   // coconuts cluster
@@ -95,28 +180,37 @@ export function palm(g, x, z, s = 1, lean = -0.11) {
     const ca = c * 2.1;
     sphere(t, topX + Math.cos(ca) * 0.08, 1.29, Math.sin(ca) * 0.08, 0.05, '#6b4528');
   }
-  for (let j = 0; j < 7; j++) {
-    const a = j * Math.PI * 2 / 7;
-    const leaf = sphere(t, topX + Math.sin(a) * 0.42, 1.46, Math.cos(a) * 0.42, 0.52, j % 2 ? '#1e7b3c' : '#3cb359', 0.27, 0.14, 1.04);
+  const fronds = 9;
+  for (let j = 0; j < fronds; j++) {
+    const a = j * Math.PI * 2 / fronds + rnd() * 0.08;
+    const reach = 0.4 + rnd() * 0.07;
+    const leaf = sphere(t, topX + Math.sin(a) * reach, 1.43 + rnd() * 0.07, Math.cos(a) * reach, 0.52, j % 2 ? '#1e7b3c' : '#3cb359', 0.23, 0.12, 0.96 + rnd() * 0.18);
     leaf.rotation.y = a;
-    leaf.rotation.x = 0.3;
+    leaf.rotation.x = 0.24 + rnd() * 0.16;
+    const rib = box(t, topX + Math.sin(a) * reach, 1.49, Math.cos(a) * reach, 0.018, 0.014, 0.82, C.grassWarm);
+    rib.rotation.y = a;
   }
 }
 
 export function shrub(g, x, z, color = '#2f9b55', s = 0.25, blossom = null) {
   sphere(g, x, 0.34, z, s, color, 1.05, 0.72, 1);
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI * 2 / 3 + x;
+    sphere(g, x + Math.cos(a) * s * 0.48, 0.33 + rnd() * 0.06, z + Math.sin(a) * s * 0.48, s * (0.58 + rnd() * 0.12), color, 1, 0.78, 1);
+  }
   if (blossom) {
-    for (let i = 0; i < 3; i++) {
-      const a = i * 2.1 + x;
-      sphere(g, x + Math.cos(a) * s * 0.65, 0.44, z + Math.sin(a) * s * 0.65, 0.045, blossom);
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.7 + x;
+      sphere(g, x + Math.cos(a) * s * 0.65, 0.44, z + Math.sin(a) * s * 0.65, 0.04 + rnd() * 0.012, blossom);
     }
   }
 }
 
 export function rock(g, x, z, s = 0.14) {
-  const m = mesh(new THREE.DodecahedronGeometry(s, 0), C.rock, g, x, 0.11, z, { roughness: 0.92 });
-  m.scale.set(1.2, 0.65, 0.95);
-  m.rotation.y = rnd() * 3;
+  const tint = new THREE.Color(C.rock).offsetHSL(0, 0, (rnd() - 0.5) * 0.12);
+  const m = mesh(new THREE.DodecahedronGeometry(s, 1), material(tint, { roughness: 0.92, map: surfaceTexture('stone') }), g, x, 0.11, z);
+  m.scale.set(1.05 + rnd() * 0.3, 0.55 + rnd() * 0.2, 0.85 + rnd() * 0.2);
+  m.rotation.set(rnd() * 0.18, rnd() * 3, rnd() * 0.12);
 }
 
 export function lamp(g, x, z, bulbColor = C.neonLime) {
@@ -173,12 +267,16 @@ export function pcbPlate(g, r, { tech = true } = {}) {
 
   if (tech) {
     // Orthogonal & 45-deg gold PCB traces + solder vias
+    const outerPins = [], innerPins = [];
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
       const rr = r * (0.42 + (i % 3) * 0.16);
-      cyl(g, Math.cos(a) * rr, 0.225, Math.sin(a) * rr, 0.075, 0.075, 0.035, C.gold, 10, { metalness: 0.55, roughness: 0.35 });
-      cyl(g, Math.cos(a) * rr, 0.238, Math.sin(a) * rr, 0.032, 0.032, 0.02, C.pcbDark, 8);
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      outerPins.push([x, 0.225, z]);
+      innerPins.push([x, 0.238, z]);
     }
+    pinBatch(g, outerPins, 0.075, 0.035, C.gold, { metalness: 0.55, roughness: 0.35 });
+    pinBatch(g, innerPins, 0.032, 0.02, C.pcbDark);
     for (let i = 0; i < 10; i++) {
       const a = Math.floor(rnd() * 8) * (Math.PI / 4);
       const len = 0.55 + rnd() * 0.95;
@@ -347,12 +445,12 @@ export function circuitBridge(a, b, idx) {
   box(g, 0.37, 0.02, 0, 0.04, 0.04, len, neon(C.neon, 0.45, 1.4));
 
   // Triple gold copper traces + solder vias
+  const pins = [];
   for (const x of [-0.22, 0, 0.22]) {
     box(g, x, 0.01, 0, 0.095, 0.045, len, C.gold, { metalness: 0.55, roughness: 0.32 });
-    for (let z = -len / 2 + 0.2; z <= len / 2 - 0.2; z += 0.52) {
-      cyl(g, x, 0.045, z, 0.075, 0.075, 0.04, C.goldLite, 8, { metalness: 0.55, roughness: 0.3 });
-    }
+    for (let z = -len / 2 + 0.2; z <= len / 2 - 0.2; z += 0.52) pins.push([x, 0.045, z]);
   }
+  pinBatch(g, pins, 0.075, 0.04, C.goldLite, { metalness: 0.55, roughness: 0.3 });
 
   // Animated glowing data pulse orb traveling along the bridge
   const orb = mesh(new THREE.SphereGeometry(0.085, 10, 8), neon(idx % 2 ? C.neon : C.goldLite, 0.9, 2.0), g, 0, 0.1, 0);
