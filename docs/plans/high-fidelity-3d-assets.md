@@ -43,11 +43,11 @@ Each worker gets its own git worktree, so there are no write conflicts:
 
 ```sh
 for d in theafr github career terminal dad sharp shore; do
-  git worktree add ../amp-hf-$d -b hf/$d high-fidelity
+  git worktree add /Users/arobida/Dev/Projects/amp-hf-$d -b hf/$d high-fidelity
   # interactive kimi (no -p) so the tab stays a live session we can steer
   # --interactive: kimi is only on PATH via ~/.zshrc
   b=$(rex run -s high-fidelity-changes --focus=false --interactive --json -- \
-    zsh -c "cd ../amp-hf-$d && kimi -m kimi-code/k3.1-pro --auto" | sed -n 's/.*"\(block:[^"]*\)".*/\1/p')
+    zsh -c "cd /Users/arobida/Dev/Projects/amp-hf-$d && kimi -m kimi-code/k3.1-pro --auto" | sed -n 's/.*"\(block:[^"]*\)".*/\1/p')
   until rex capture -b "$b" | grep -q 'No session yet'; do sleep 1; done  # text sent earlier is lost
   rex send -b "$b" "Follow docs/plans/prompts/$d.md exactly."  # one line, so it can't submit early
   rex send-key -b "$b" Enter
