@@ -48,7 +48,7 @@ for d in theafr github career terminal dad sharp shore; do
   # --interactive: kimi is only on PATH via ~/.zshrc
   b=$(rex run -s high-fidelity-changes --focus=false --interactive --json -- \
     zsh -c "cd /Users/arobida/Dev/Projects/amp-hf-$d && kimi -m kimi-code/k3.1-pro --auto" | sed -n 's/.*"\(block:[^"]*\)".*/\1/p')
-  until rex capture -b "$b" | grep -q 'No session yet'; do sleep 1; done  # text sent earlier is lost
+  until rex capture -b "$b" | grep -q 'No session yet'; do sleep 1; done; sleep 3  # text sent before the input box is ready is lost
   rex send -b "$b" "Follow docs/plans/prompts/$d.md exactly."  # one line, so it can't submit early
   rex send-key -b "$b" Enter
 done
