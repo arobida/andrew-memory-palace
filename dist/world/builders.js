@@ -398,27 +398,36 @@ export function screenTexture(lines, bg = '#081720', accent = '#2ef0d8') {
 }
 
 export function bigLabel(g, text, x, y, z, w = 2.2, color = '#f4f7fb', bg = '#0f1822') {
+  // Bright white card with dark text so it reads like UI; 2x canvas keeps text sharp
   const c = document.createElement('canvas');
-  c.width = 1024; c.height = 256;
+  c.width = 2048; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 1024, 256);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 34, 1024, 188);
-  ctx.strokeStyle = '#e0b12a';
-  ctx.lineWidth = 10;
-  ctx.strokeRect(10, 44, 1004, 168);
-  ctx.fillStyle = color;
-  ctx.font = '800 132px Manrope,Arial,sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 462, 130, 800);
-  // "+" badge marks this as the island's one clickable sign
-  ctx.fillStyle = '#e0b12a';
-  ctx.beginPath(); ctx.arc(924, 128, 58, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = bg;
-  ctx.fillRect(894, 120, 60, 16); ctx.fillRect(916, 98, 16, 60);
+  const draw = () => {
+    ctx.clearRect(0, 0, 2048, 512);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(8, 40, 2032, 432, 72); ctx.fill();
+    ctx.strokeStyle = '#e0b12a';
+    ctx.lineWidth = 20;
+    ctx.stroke();
+    ctx.fillStyle = '#10243a';
+    ctx.font = '700 250px "DM Sans",Arial,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#10243a'; ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.letterSpacing = '18px';
+    ctx.strokeText(text, 924, 266, 1600); // thicken: thin strokes vanish at map zoom
+    ctx.fillText(text, 924, 266, 1600);
+    // "+" badge marks this as the island's one clickable sign
+    ctx.fillStyle = '#e0b12a';
+    ctx.beginPath(); ctx.arc(1848, 256, 116, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(1788, 240, 120, 32); ctx.fillRect(1832, 196, 32, 120);
+  };
+  draw();
   const tx = new THREE.CanvasTexture(c);
   tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 8;
+  document.fonts?.load('700 250px "DM Sans"').then(() => { draw(); tx.needsUpdate = true; }); // redraw once the web font is in
+  w = 2.3; // same size on every island
   const depth = 0.18;
   const holder = new THREE.Group(); // app.js turns this to face the camera
   holder.position.set(x, y, z);
@@ -426,7 +435,7 @@ export function bigLabel(g, text, x, y, z, w = 2.2, color = '#f4f7fb', bg = '#0f
   const body = box(holder, 0, 0, 0, w, w * 0.24, depth, C.metal, { metalness: 0.45, roughness: 0.38 });
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(w, w * 0.24),
-    new THREE.MeshStandardMaterial({ map: tx, roughness: 0.38, metalness: 0.2, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: 0.35 })
+    new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, fog: false })
   );
   face.name = 'ui-sign';
   face.position.set(0, 0, depth / 2 + 0.012);

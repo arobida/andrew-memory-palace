@@ -1036,7 +1036,7 @@ function animate() {
     const sign = l.sign ||= l.p.group.getObjectByName('ui-sign');
     const holder = sign.parent; // full billboard: undo the island's world rotation, then match the camera
     holder.quaternion.copy(holder.parent.getWorldQuaternion(holder.quaternion).invert().multiply(camera.quaternion));
-    holder.scale.setScalar(1.3);
+    holder.scale.setScalar(mobile() ? 2.4 : 1.6);
     holder.updateMatrixWorld();
     const { width: sw, height: sh } = sign.geometry.parameters;
     const a = sign.localToWorld(projected.set(-sw / 2, sh / 2, 0)).project(camera);
@@ -1048,7 +1048,8 @@ function animate() {
     l.el.style.height = Math.abs(by - ay) + 'px';
     l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     const lit = hoveredId === l.p.id || l.el.matches(':hover,:focus-visible') || l.el.classList.contains('current');
-    sign.material.emissiveIntensity += ((lit ? 1.3 : 0.7) - sign.material.emissiveIntensity) * Math.min(1, dt * 8);
+    const k = lit ? 1.12 : 1; // hover: slight grow
+    sign.scale.x += (k - sign.scale.x) * Math.min(1, dt * 8); sign.scale.y = sign.scale.x;
     l.el.style.opacity = projected.z > 1 || x < 14 || x > innerWidth - 14 || y < 86 || y > innerHeight - (mobile() ? 160 : 108) ? '0' : '1';
     l.el.style.pointerEvents = l.el.style.opacity === '0' ? 'none' : 'auto';
   }
