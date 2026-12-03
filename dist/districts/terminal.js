@@ -149,7 +149,9 @@ export function buildTerminal(ctx) {
   const edgeDetails = new THREE.Group();
   term.add(edgeDetails);
   cutaways.push({ mesh: edgeDetails, id: 'tools' });
-  instanceBoxes(edgeDetails, Array.from({ length: 6 }, (_, i) => [-1.52 + i * 0.095, 0.54, 0.925, 0.055, 0.22, 0.025]), iColor(i));
+  const edgeSlot = (i) => [-1.52 + i * 0.095, 0.54, 0.925, 0.055, 0.22, 0.025];
+  instanceBoxes(edgeDetails, [0, 1, 2].map(edgeSlot), C.neonOrange);
+  instanceBoxes(edgeDetails, [3, 4, 5].map(edgeSlot), C.metalDark);
   box(edgeDetails, -1.28, 0.41, 0.94, 0.48, 0.035, 0.03, C.metalDark);
   sign(term, 'zsh', -1.28, 0.9, 0.958, 0.5, '#0b1414', C.neon);
   for (let i = 0; i < 3; i++) box(term, -1.5 + i * 0.22, 1.39 + i * 0.025, 0.56, 0.18, 0.05, 0.5, i === 1 ? C.neonOrange : C.metalDark);
@@ -223,6 +225,3 @@ export function buildTerminal(ctx) {
   // =========================================================================
 }
 
-function iColor(i) {
-  return i < 3 ? C.neonOrange : C.metalDark;
-}
