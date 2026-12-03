@@ -380,90 +380,23 @@ kbd {
 .menu-panel [aria-pressed="false"] .off-state, .menu-panel [aria-pressed="true"] .on-state { display: block; }
 .menu-panel [data-paused="true"] .pause-ic, .menu-panel [data-paused="false"] .play-ic { display: none; }
 
-/* Floating 3D Map Labels */
+/* Map labels: invisible buttons laid over each island's in-scene sign (keyboard + screen readers) */
 .map-label {
   position: absolute;
   top: 0;
   left: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
   pointer-events: auto;
-  white-space: nowrap;
-  padding: 7px 12px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-  border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  transition: background-color 0.2s, opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
-  transform-origin: center;
 }
 
-.map-label::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  height: 12px;
-  border-left: 1.5px solid var(--border-strong);
-}
+.map-label > span { display: none; }
 
-.map-label .label-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  color: var(--label-accent, var(--neon));
-}
-
-.map-label .label-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.map-label .enter {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  margin-left: 1px;
-}
-
-.map-label .enter svg {
-  width: 13px;
-  height: 13px;
-}
-
-.map-label:hover,
-.map-label.hovered {
-  background: var(--surface-strong);
-  border-color: var(--neon);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-}
-
-.map-label.current {
-  background: #0c3544;
-  color: #f4fcfe;
-  border-color: rgba(46, 240, 216, 0.55);
-}
-
-.map-label.current .label-icon,
-.map-label.current .enter {
-  color: #2ef0d8;
-}
-
-body.night .map-label.current {
-  background: #2ef0d8;
-  color: #07222c;
-}
-
-body.night .map-label.current .label-icon,
-body.night .map-label.current .enter {
-  color: #07222c;
+.map-label:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
 }
 
 /* Interactive floating CRT command bar */
@@ -1606,13 +1539,6 @@ body.motion-paused *::after {
     display: none;
   }
   
-  .map-label {
-    padding: 5px 8px;
-    gap: 5px;
-  }
-  .map-label .enter {
-    display: none;
-  }
   .cmd-bar {
     bottom: calc(var(--dock-b) + 140px);
     width: calc(100vw - 20px);

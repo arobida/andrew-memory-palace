@@ -411,17 +411,26 @@ export function bigLabel(g, text, x, y, z, w = 2.2, color = '#f4f7fb', bg = '#0f
   ctx.font = '800 132px Manrope,Arial,sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 512, 130, 960);
+  ctx.fillText(text, 462, 130, 800);
+  // "+" badge marks this as the island's one clickable sign
+  ctx.fillStyle = '#e0b12a';
+  ctx.beginPath(); ctx.arc(924, 128, 58, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = bg;
+  ctx.fillRect(894, 120, 60, 16); ctx.fillRect(916, 98, 16, 60);
   const tx = new THREE.CanvasTexture(c);
   tx.colorSpace = THREE.SRGBColorSpace;
   const depth = 0.18;
-  const body = box(g, x, y, z, w, w * 0.24, depth, C.metal, { metalness: 0.45, roughness: 0.38 });
+  const holder = new THREE.Group(); // app.js turns this to face the camera
+  holder.position.set(x, y, z);
+  g.add(holder);
+  const body = box(holder, 0, 0, 0, w, w * 0.24, depth, C.metal, { metalness: 0.45, roughness: 0.38 });
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(w, w * 0.24),
-    new THREE.MeshStandardMaterial({ map: tx, roughness: 0.38, metalness: 0.2, emissive: '#102230', emissiveIntensity: 0.35 })
+    new THREE.MeshStandardMaterial({ map: tx, roughness: 0.38, metalness: 0.2, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: 0.35 })
   );
-  face.position.set(x, y, z + depth / 2 + 0.012);
-  g.add(face);
+  face.name = 'ui-sign';
+  face.position.set(0, 0, depth / 2 + 0.012);
+  holder.add(face);
   return body;
 }
 

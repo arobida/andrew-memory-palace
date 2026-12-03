@@ -1032,11 +1032,23 @@ function animate() {
   }
 
   for (const l of labels) {
-    const lift = islandState.get(l.p.id)?.group.position.y || 0;
-    projected.set(l.p.lx, l.p.ly + lift, l.p.lz).project(camera);
-    const x = (projected.x * 0.5 + 0.5) * innerWidth;
-    const y = (-projected.y * 0.5 + 0.5) * innerHeight;
-    l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    // the HTML button is an invisible hit/focus target laid over the in-scene sign
+    const sign = l.sign ||= l.p.group.getObjectByName('ui-sign');
+    const holder = sign.parent; // full billboard: undo the island's world rotation, then match the camera
+    holder.quaternion.copy(holder.parent.getWorldQuaternion(holder.quaternion).invert().multiply(camera.quaternion));
+    holder.scale.setScalar(1.3);
+    holder.updateMatrixWorld();
+    const { width: sw, height: sh } = sign.geometry.parameters;
+    const a = sign.localToWorld(projected.set(-sw / 2, sh / 2, 0)).project(camera);
+    const ax = (a.x * 0.5 + 0.5) * innerWidth, ay = (-a.y * 0.5 + 0.5) * innerHeight;
+    const b = sign.localToWorld(projected.set(sw / 2, -sh / 2, 0)).project(camera);
+    const bx = (b.x * 0.5 + 0.5) * innerWidth, by = (-b.y * 0.5 + 0.5) * innerHeight;
+    const x = (ax + bx) / 2, y = (ay + by) / 2;
+    l.el.style.width = Math.abs(bx - ax) + 'px';
+    l.el.style.height = Math.abs(by - ay) + 'px';
+    l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    const lit = hoveredId === l.p.id || l.el.matches(':hover,:focus-visible') || l.el.classList.contains('current');
+    sign.material.emissiveIntensity += ((lit ? 1.3 : 0.7) - sign.material.emissiveIntensity) * Math.min(1, dt * 8);
     l.el.style.opacity = projected.z > 1 || x < 14 || x > innerWidth - 14 || y < 86 || y > innerHeight - (mobile() ? 160 : 108) ? '0' : '1';
     l.el.style.pointerEvents = l.el.style.opacity === '0' ? 'none' : 'auto';
   }
